@@ -1,45 +1,45 @@
 ---
 title: 'Nitro'
-description: 'Use the features that only Nitro provides, and learn how Nuxt configures Nitro for you.'
-navigation.title: 'Overview'
+description: 'Используйте возможности, которые предоставляет только Nitro, и узнайте, как Nuxt настраивает Nitro за вас.'
+navigation.title: 'Обзор'
 ---
 
-:badge[Nitro]{color="neutral" size="xs" class="align-middle"} The pages in this section cover features that exist only when Nuxt runs on [Nitro](https://nitro.build), the server engine behind the default server builder. They don't apply to `@nuxt/vite-server`, which doesn't serve the `server/` directory.
+:badge[Nitro]{color="neutral" size="xs" class="align-middle"} Страницы этого раздела описывают возможности, которые существуют, только когда Nuxt работает на [Nitro](https://nitro.build) — серверном движке серверного сборщика по умолчанию. Они не относятся к `@nuxt/vite-server`, который не обслуживает каталог `server/`.
 
-## Nitro-Only Features
+## Возможности, доступные только в Nitro
 
-The utilities in [`nuxt/server`](/docs/guide/going-further/server-imports) are not tied to Nitro, and server routes and server middleware run on both Nitro server builders. Some features exist only on Nitro:
+Утилиты из [`nuxt/server`](/docs/guide/going-further/server-imports) не привязаны к Nitro, а серверные маршруты и серверный middleware работают на обоих серверных сборщиках Nitro. Некоторые возможности существуют только в Nitro:
 
-- [KV storage](/docs/guide/nitro/storage)
-- [Cached handlers and functions](/docs/guide/nitro/cache), and the caching route rules they share a cache with
+- [Хранилище KV](/docs/guide/nitro/storage)
+- [Кэшируемые обработчики и функции](/docs/guide/nitro/cache) и правила маршрутов кэширования, с которыми они делят кэш
 - [WebSockets](/docs/guide/nitro/websocket)
-- [SQL databases](/docs/guide/nitro/database)
-- [Custom error handlers](/docs/guide/nitro/error-handler) and the `error` runtime hook
-- [Route metadata and OpenAPI generation](/docs/guide/nitro/route-meta)
-- [Tasks](/docs/directory-structure/server/tasks)
-- [Server assets](/docs/directory-structure/server/assets)
-- [Server plugins](/docs/directory-structure/server/plugins) and Nitro runtime hooks
-- [Deployment presets](/docs/getting-started/deployment)
-- The [Nitro-only prerender options](#prerendering) in `nitro.prerender`, such as `ignoreStatusCodes`
+- [SQL-базы данных](/docs/guide/nitro/database)
+- [Собственные обработчики ошибок](/docs/guide/nitro/error-handler) и runtime-хук `error`
+- [Метаданные маршрутов и генерация OpenAPI](/docs/guide/nitro/route-meta)
+- [Задачи](/docs/directory-structure/server/tasks)
+- [Серверные ассеты](/docs/directory-structure/server/assets)
+- [Серверные плагины](/docs/directory-structure/server/plugins) и runtime-хуки Nitro
+- [Пресеты развёртывания](/docs/getting-started/deployment)
+- [Параметры пререндера, доступные только в Nitro](#prerendering), в `nitro.prerender`, например `ignoreStatusCodes`
 
-Prefer `nuxt/server` when it covers what you need. Imports from `nitro` and `nitro/*`, and most options under the `nitro` key, tie your code to Nitro, and in some cases to one Nitro major:
+Предпочитайте `nuxt/server`, когда его хватает для ваших задач. Импорты из `nitro` и `nitro/*`, а также большинство опций под ключом `nitro` привязывают ваш код к Nitro, а иногда и к конкретной мажорной версии Nitro:
 
-| Server builder | Nitro | Nitro-only features |
+| Серверный сборщик | Nitro | Возможности, доступные только в Nitro |
 | --- | --- | --- |
-| `@nuxt/nitro-server` (default) | Nitro v3 | Imported from `nitro` and `nitro/*`, as shown in these pages |
-| `@nuxt/nitropack-server` | Nitro v2 | Imported from `nitropack/runtime`, with the Nitro v2 names noted in each page |
-| `@nuxt/vite-server` (experimental) | None | Not available, as `server/` isn't served |
+| `@nuxt/nitro-server` (по умолчанию) | Nitro v3 | Импортируются из `nitro` и `nitro/*`, как показано на этих страницах |
+| `@nuxt/nitropack-server` | Nitro v2 | Импортируются из `nitropack/runtime`, с именами для Nitro v2, отмеченными на каждой странице |
+| `@nuxt/vite-server` (экспериментальный) | Нет | Недоступны, так как `server/` не обслуживается |
 
 ::tip
-If you author a module, see [Server Compatibility](/docs/guide/modules/server-compatibility) for writing server code that runs on every server builder.
+Если вы пишете модуль, см. [Совместимость с сервером](/docs/guide/modules/server-compatibility) о том, как писать серверный код, работающий на любом серверном сборщике.
 ::
 
-## The `nitro` Key
+## Ключ `nitro`
 
-You can use the `nitro` key in `nuxt.config` to set Nitro options directly. Its type comes from the server builder in use: Nitro v3 options with `@nuxt/nitro-server`, and Nitro v2 options with `@nuxt/nitropack-server`. `@nuxt/vite-server` only reads `nitro.output.dir`, `nitro.static` and `nitro.prerender`.
+Ключ `nitro` в `nuxt.config` позволяет задавать опции Nitro напрямую. Его тип зависит от используемого серверного сборщика: опции Nitro v3 с `@nuxt/nitro-server` и опции Nitro v2 с `@nuxt/nitropack-server`. `@nuxt/vite-server` читает только `nitro.output.dir`, `nitro.static` и `nitro.prerender`.
 
 ::warning
-This is an advanced option. Custom config can affect production deployments, as the configuration interface might change over time when Nitro is upgraded in semver-minor versions of Nuxt.
+Это продвинутая опция. Собственная конфигурация может повлиять на production-развёртывания, так как интерфейс конфигурации может меняться со временем при обновлении Nitro в semver-minor версиях Nuxt.
 ::
 
 ```ts [nuxt.config.ts]
@@ -50,31 +50,31 @@ export default defineNuxtConfig({
 })
 ```
 
-Nuxt sets a number of Nitro options itself, described in [How Nuxt Configures Nitro](#how-nuxt-configures-nitro). For every other option, see the [Nitro configuration reference](https://nitro.build/config).
+Nuxt сам задаёт ряд опций Nitro, они описаны в разделе [Как Nuxt настраивает Nitro](#how-nuxt-configures-nitro). Об остальных опциях см. [справочник конфигурации Nitro](https://nitro.build/config).
 
-A module can change the Nitro configuration in the [`nitro:config`](/docs/api/advanced/hooks#nuxt-hooks-build-time) hook, and reach the Nitro instance in the `nitro:init` hook or with [`useNitro()`](/docs/api/kit/server).
+Модуль может изменить конфигурацию Nitro в хуке [`nitro:config`](/docs/api/advanced/hooks#nuxt-hooks-build-time) и получить доступ к экземпляру Nitro в хуке `nitro:init` или через [`useNitro()`](/docs/api/kit/server).
 
-## Choosing the Nitro Major
+## Выбор мажорной версии Nitro
 
-Nuxt builds with Nitro v3 by default. The runtime your project installs selects the server builder:
+По умолчанию Nuxt собирается с Nitro v3. Серверный сборщик выбирается по рантайму, установленному в проекте:
 
-| Installed runtime | Server builder | Nitro major |
+| Установленный рантайм | Серверный сборщик | Мажорная версия Nitro |
 | --- | --- | --- |
-| `nitro` | `@nuxt/nitro-server`, which ships with `nuxt` | Nitro v3 |
-| `nitropack` | `@nuxt/nitropack-server`, which you install | Nitro v2 |
-| neither | `@nuxt/nitro-server` | Nitro v3 |
+| `nitro` | `@nuxt/nitro-server`, поставляется вместе с `nuxt` | Nitro v3 |
+| `nitropack` | `@nuxt/nitropack-server`, устанавливаете вы | Nitro v2 |
+| ни тот ни другой | `@nuxt/nitro-server` | Nitro v3 |
 
-A runtime counts as installed when your project, the package that holds it or the workspace root declares it in `package.json`. A copy that is only a dependency of another package doesn't count. When both are installed, `nitro` wins. Set [`server.builder`](/docs/api/nuxt-config#builder-1) to choose explicitly.
+Рантайм считается установленным, когда его объявляет в `package.json` ваш проект, пакет, который его содержит, или корень workspace. Копия, являющаяся только зависимостью другого пакета, не считается. Если установлены оба, побеждает `nitro`. Задайте [`server.builder`](/docs/api/nuxt-config#builder-1), чтобы выбрать явно.
 
-:read-more{to="/docs/getting-started/upgrade#choosing-the-nitro-major" title="Choosing the Nitro Major"}
+:read-more{to="/docs/getting-started/upgrade#choosing-the-nitro-major" title="Выбор мажорной версии Nitro"}
 
-## Nitro Builder
+## Сборщик Nitro
 
-The Nitro builder bundles your server. This section applies to Nitro v3. On `@nuxt/nitropack-server`, Nitro v2 always bundles the server with Rollup, in a build separate from your app, and has no `nitro.builder` option.
+Сборщик Nitro собирает ваш сервер. Этот раздел относится к Nitro v3. В `@nuxt/nitropack-server` Nitro v2 всегда собирает сервер через Rollup отдельной от приложения сборкой и не имеет опции `nitro.builder`.
 
-With the Vite app builder, Nitro v3 is built as a Vite environment, in the same Vite build as your app, and `nitro.builder` is ignored with a warning.
+Со сборщиком приложения Vite Nitro v3 собирается как окружение Vite в той же сборке Vite, что и приложение, а `nitro.builder` игнорируется с предупреждением.
 
-With another app builder, Nitro bundles the server with [Rolldown](https://rolldown.rs) by default. Select another Nitro builder with `nitro.builder` (or the `NITRO_BUILDER` environment variable): `rolldown`, `rollup`, `rspack` or `bun`. For example, to build your app with [Rsbuild](https://rsbuild.rs) (with `@nuxt/rsbuild-builder` installed) and your server with [Rspack](https://rspack.rs):
+С другим сборщиком приложения Nitro по умолчанию собирает сервер через [Rolldown](https://rolldown.rs). Выберите другой сборщик Nitro через `nitro.builder` (или переменную окружения `NITRO_BUILDER`): `rolldown`, `rollup`, `rspack` или `bun`. Например, чтобы собрать приложение через [Rsbuild](https://rsbuild.rs) (с установленным `@nuxt/rsbuild-builder`), а сервер через [Rspack](https://rspack.rs):
 
 ```ts [nuxt.config.ts]
 export default defineNuxtConfig({
@@ -85,59 +85,59 @@ export default defineNuxtConfig({
 })
 ```
 
-When `@rspack/core` resolves from your app builder, the Nitro `rspack` builder uses that copy.
+Если `@rspack/core` разрешается из вашего сборщика приложения, сборщик Nitro `rspack` использует эту копию.
 
 ::warning
-The Nitro `rspack` and `bun` builders are experimental. The `bun` builder requires running Nitro with Bun.
+Сборщики Nitro `rspack` и `bun` экспериментальные. Для `bun` нужно запускать Nitro под Bun.
 ::
 
-## How Nuxt Configures Nitro
+## Как Nuxt настраивает Nitro {#how-nuxt-configures-nitro}
 
-Nuxt creates the Nitro instance from your Nuxt configuration. The options below are set by Nuxt, so set them through the Nuxt option rather than under `nitro`.
+Nuxt создаёт экземпляр Nitro из вашей конфигурации Nuxt. Опции ниже задаёт сам Nuxt, поэтому задавайте их через опцию Nuxt, а не в `nitro`.
 
-### Runtime Config
+### Runtime-конфигурация
 
-Nitro reads the top-level [`runtimeConfig`](/docs/guide/going-further/runtime-config), so `useRuntimeConfig()` in server routes returns the same config as in the Vue app during server rendering. In the browser, the Vue app only receives `public` and `app`. `nitro.runtimeConfig` is deprecated: Nuxt merges it into `runtimeConfig`, and its values win.
+Nitro читает верхнеуровневый [`runtimeConfig`](/docs/guide/going-further/runtime-config), поэтому `useRuntimeConfig()` в серверных маршрутах возвращает ту же конфигурацию, что и в Vue-приложении при серверном рендеринге. В браузере Vue-приложение получает только `public` и `app`. `nitro.runtimeConfig` устарел: Nuxt сливает его в `runtimeConfig`, и его значения побеждают.
 
-At runtime, environment variables prefixed with `NUXT_` override runtime config values. Variables prefixed with `NITRO_` are applied too, and win when both are set.
+В рантайме переменные окружения с префиксом `NUXT_` переопределяют значения runtime-конфигурации. Переменные с префиксом `NITRO_` тоже применяются и побеждают, когда заданы обе.
 
-### Route Rules
+### Правила маршрутов
 
-Nitro reads the top-level [`routeRules`](/docs/guide/concepts/rendering#route-rules). `nitro.routeRules` is deprecated: a route set there replaces the same route in `routeRules`.
+Nitro читает верхнеуровневый [`routeRules`](/docs/guide/concepts/rendering#route-rules). `nitro.routeRules` устарел: маршрут, заданный там, заменяет тот же маршрут в `routeRules`.
 
-Nuxt prepares the route rules before Nitro reads them, including any that modules add in the `nitro:config` hook:
+Nuxt подготавливает правила маршрутов до того, как их прочитает Nitro, включая добавленные модулями в хуке `nitro:config`:
 
-- On Nitro v3, `redirect.statusCode` is applied as `redirect.status`, with a warning. Nitro v2 reads `redirect.statusCode` and ignores `redirect.status`.
-- On Nitro v3, a route pattern can contain only one catch-all (`*`, `**`, or a named parameter with `*` or `+`, such as `:path+`), and the build fails otherwise.
-- With [`router.options.sensitive: false`](/docs/guide/recipes/custom-routing#route-rules-with-case-insensitive-routing), route rules also match a request whose path differs only in casing.
-- With payload extraction enabled (the default), routes with caching, redirect, proxy, headers or CORS rules get a matching rule for their `_payload.json` URL. See [Payloads of Cached Pages](/docs/guide/nitro/cache#payloads-of-cached-pages).
+- В Nitro v3 `redirect.statusCode` применяется как `redirect.status`, с предупреждением. Nitro v2 читает `redirect.statusCode` и игнорирует `redirect.status`.
+- В Nitro v3 шаблон маршрута может содержать только один catch-all (`*`, `**` или именованный параметр с `*` или `+`, например `:path+`), иначе сборка завершается ошибкой.
+- При [`router.options.sensitive: false`](/docs/guide/recipes/custom-routing#route-rules-with-case-insensitive-routing) правила маршрутов сопоставляются и с запросом, путь которого отличается только регистром.
+- При включённом извлечении payload (по умолчанию) маршруты с правилами кэширования, редиректа, прокси, заголовков или CORS получают соответствующее правило для URL их `_payload.json`. См. [Payload кэшированных страниц](/docs/guide/nitro/cache#payloads-of-cached-pages).
 
-### Prerendering
+### Пререндеринг {#prerendering}
 
-The top-level [`prerender`](/docs/getting-started/prerendering) option holds the options every server builder reads: `routes`, `ignore` and `crawlLinks`. Options that control how the prerenderer runs go in `nitro.prerender`. `@nuxt/vite-server` reads `concurrency`, `interval`, `failOnError` and `autoSubfolderIndex` from there too, while options such as `ignoreUnprefixedPublicAssets` only apply on Nitro, and `ignoreStatusCodes` only on Nitro v3.
+Верхнеуровневая опция [`prerender`](/docs/getting-started/prerendering) содержит опции, которые читает каждый серверный сборщик: `routes`, `ignore` и `crawlLinks`. Опции, управляющие работой пререндерера, задаются в `nitro.prerender`. `@nuxt/vite-server` тоже читает оттуда `concurrency`, `interval`, `failOnError` и `autoSubfolderIndex`, тогда как опции вроде `ignoreUnprefixedPublicAssets` действуют только в Nitro, а `ignoreStatusCodes` — только в Nitro v3.
 
-`nitro.prerender.routes`, `nitro.prerender.ignore` and `nitro.prerender.crawlLinks` are deprecated. If you set `routes` or `ignore` in both places, Nuxt combines the two lists and warns.
+`nitro.prerender.routes`, `nitro.prerender.ignore` и `nitro.prerender.crawlLinks` устарели. Если задать `routes` или `ignore` в обоих местах, Nuxt объединяет два списка и выводит предупреждение.
 
-Nuxt changes some Nitro defaults: `failOnError` is `true`, so a route that fails to prerender fails the build (on Nitro v3, unless its status is listed in `nitro.prerender.ignoreStatusCodes`), and `concurrency` is four times the number of CPU cores.
+Nuxt меняет некоторые значения Nitro по умолчанию: `failOnError` равен `true`, поэтому маршрут, который не удалось пререндерить, проваливает сборку (в Nitro v3 — если только его статус не указан в `nitro.prerender.ignoreStatusCodes`), а `concurrency` равна числу ядер CPU, умноженному на четыре.
 
-### Server Auto-Imports
+### Серверные автоимпорты
 
-In Nuxt 5, the utilities Nitro and h3 provide are not auto-imported in server code. Import them from `nuxt/server`, or for Nitro-only features from `nitro/*` on Nitro v3 and `nitropack/runtime` on Nitro v2. To auto-import them while you migrate, enable `experimental.nitroAutoImports`.
+В Nuxt 5 утилиты, предоставляемые Nitro и h3, не автоимпортируются в серверный код. Импортируйте их из `nuxt/server`, а для возможностей, доступных только в Nitro, — из `nitro/*` в Nitro v3 и `nitropack/runtime` в Nitro v2. Чтобы автоимпортировать их на время миграции, включите `experimental.nitroAutoImports`.
 
-Your own exports from files directly in `server/utils/` and `shared/utils/`, and types in `server/types/` and `shared/types/`, are still auto-imported in server code. Set `nitro.imports` to `false` to turn this off.
+Ваши собственные экспорты из файлов непосредственно в `server/utils/` и `shared/utils/`, а также типы в `server/types/` и `shared/types/` по-прежнему автоимпортируются в серверный код. Установите `nitro.imports` в `false`, чтобы отключить это.
 
-:read-more{to="/docs/getting-started/upgrade#server-auto-imports-are-now-opt-in" title="Server Auto-Imports Are Now Opt-In"}
+:read-more{to="/docs/getting-started/upgrade#server-auto-imports-are-now-opt-in" title="Серверные автоимпорты теперь включаются явно"}
 
-### Server Directory and Layers
+### Серверный каталог и слои
 
-Nitro scans the directory set by the Nuxt [`serverDir`](/docs/api/nuxt-config#serverdir) option (`server/` by default) for API routes, routes, middleware, plugins and tasks. Nuxt adds the server directory of every [layer](/docs/getting-started/layers) to Nitro's `scanDirs`, so layers can provide server code too.
+Nitro сканирует каталог, заданный опцией Nuxt [`serverDir`](/docs/api/nuxt-config#serverdir) (`server/` по умолчанию), в поисках API-маршрутов, маршрутов, middleware, плагинов и задач. Nuxt добавляет серверный каталог каждого [слоя](/docs/getting-started/layers) в `scanDirs` Nitro, чтобы слои тоже могли предоставлять серверный код.
 
-### What Nuxt Registers
+### Что регистрирует Nuxt
 
-Nuxt also registers:
+Nuxt также регистрирует:
 
-- **The page renderer** as Nitro's renderer, so a request that no server route handles is rendered by the Vue app.
-- **An error handler** that returns JSON error responses for server routes and server middleware. Setting `nitro.errorHandler` replaces it. See [Error Handler](/docs/guide/nitro/error-handler).
-- **Server plugins** that apply environment variables to the runtime config and validate it when the server starts, and that set `cache-control` on error responses. In development, further plugins forward server logs and errors to the browser.
-- **Public assets**: the `public/` directory of every layer, and the client build under `app.buildAssetsDir`, which is served with a one-year `max-age` in production.
-- **KV mounts**: `root` and `src`, read-only mounts of your project root and server directory, in development and while prerendering. While prerendering, Nuxt also mounts `internal:nuxt:prerender` to cache data between prerendered pages. See [KV Storage](/docs/guide/nitro/storage#mounts-nuxt-uses).
+- **Рендерер страниц** как рендерер Nitro, чтобы запрос, который не обработал ни один серверный маршрут, рендерился Vue-приложением.
+- **Обработчик ошибок**, который возвращает JSON-ответы с ошибками для серверных маршрутов и серверного middleware. Установка `nitro.errorHandler` заменяет его. См. [Обработку ошибок](/docs/guide/nitro/error-handler).
+- **Серверные плагины**, которые применяют переменные окружения к runtime-конфигурации и валидируют её при старте сервера, а также задают `cache-control` в ответах с ошибками. В режиме разработки дополнительные плагины пересылают серверные логи и ошибки в браузер.
+- **Публичные ресурсы**: каталог `public/` каждого слоя и клиентская сборка в `app.buildAssetsDir`, которая в production отдаётся с `max-age` в один год.
+- **Монтирования KV**: `root` и `src` — монтирования только для чтения корня проекта и серверного каталога, в разработке и при пререндере. При пререндере Nuxt также монтирует `internal:nuxt:prerender`, чтобы кэшировать данные между пререндеренными страницами. См. [Хранилище KV](/docs/guide/nitro/storage#mounts-nuxt-uses).
