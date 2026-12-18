@@ -63,7 +63,7 @@ export function useHydration<T> (key: string, get: () => T, set: (value: T) => v
 
 ## Параметры
 
-| Parameter | Type | Description |
+| Параметр | Тип | Описание |
 | --- | --- | --- |
 | `key` | `string` | Уникальный ключ данных в приложении. |
 | `get` | `() => T` | Вызывается **только на сервере** (после SSR) для начального значения. |

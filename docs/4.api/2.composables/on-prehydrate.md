@@ -30,7 +30,7 @@ export function onPrehydrate (callback: string | ((el: HTMLElement) => void), ke
 
 ## Параметры
 
-| Parameter | Type | Required | Description |
+| Параметр | Тип | Обязательно | Описание |
 | ---- | --- | --- | --- |
 | `callback` | `((el: HTMLElement) => void) \| string` | Yes | Функция (или строка с функцией) до гидратации Nuxt. Сериализуется и встраивается в HTML. Без внешних зависимостей и замыканий на переменные снаружи. До инициализации Nuxt/Vue — без их контекста. |
 | `key` | `string` | No | (Продвинуто) Уникальный ключ скрипта prehydrate, например при нескольких корневых узлах. |

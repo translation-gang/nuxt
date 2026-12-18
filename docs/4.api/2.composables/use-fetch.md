@@ -182,7 +182,7 @@ type AsyncDataRequestStatus = 'idle' | 'pending' | 'success' | 'error'
 
 - `options`: настройки запроса. Расширяет [unjs/ofetch](https://github.com/unjs/ofetch) и [`AsyncDataOptions`](/docs/4.x/api/composables/use-async-data#params). Значение, `ref` или computed.
 
-| Option          | Type                                                                    | Default    | Description                                                                                                      |
+| Опция          | Тип                                                                    | По умолчанию    | Описание                                                                                                      |
 |-----------------|-------------------------------------------------------------------------|------------|------------------------------------------------------------------------------------------------------------------|
 | `key`           | `MaybeRefOrGetter<string>`                                              | auto-gen   | Ключ дедупликации; если не задан — из URL и опций.                                                               |
 | `method`        | `MaybeRefOrGetter<string>`                                              | `'GET'`    | HTTP-метод.                                                                                                      |
@@ -221,7 +221,7 @@ const getDefaultCachedData = (key, nuxtApp, ctx) => nuxtApp.isHydrating
 
 ## Возвращаемые значения
 
-| Name      | Type                                                | Description                                                                                                                                                       |
+| Имя      | Тип                                                | Описание                                                                                                                                                       |
 |-----------|-----------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `data`    | `Ref<DataT \| undefined>`                           | Результат асинхронного запроса.                                                                                                                                   |
 | `refresh` | `(opts?: AsyncDataExecuteOptions) => Promise<void>` | Ручное обновление. По умолчанию Nuxt ждёт завершения предыдущего `refresh`.                                                                                      |

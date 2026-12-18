@@ -75,7 +75,7 @@ interface ActiveHeadEntry<Input> {
 
 `meta`: объект с полями для `<head>`. Все поля поддерживают реактивные значения (`ref`, `computed`, `reactive`) или функцию, возвращающую объект метаданных.
 
-| Property | Type | Description |
+| Свойство | Тип | Описание |
 | --- | --- | --- |
 | `title` | `string` | Заголовок страницы. |
 | `titleTemplate` | `string \| ((title?: string) => string)` | Шаблон заголовка: строка с `%s` или функция. |

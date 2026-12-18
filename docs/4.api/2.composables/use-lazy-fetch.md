@@ -69,7 +69,7 @@ export function useLazyFetch<DataT, ErrorT> (
 
 Тот же объект `AsyncData`, что у [`useFetch`](/docs/4.x/api/composables/use-fetch):
 
-| Name      | Type                                                | Description                                                                                                      |
+| Имя      | Тип                                                | Описание                                                                                                      |
 |-----------|-----------------------------------------------------|------------------------------------------------------------------------------------------------------------------|
 | `data`    | `Ref<DataT \| undefined>`                           | Результат асинхронного запроса.                                                                                  |
 | `refresh` | `(opts?: AsyncDataExecuteOptions) => Promise<void>` | Ручное обновление данных.                                                                                        |
