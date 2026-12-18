@@ -286,6 +286,8 @@ jobs:
 
   test-benchmark:
     runs-on: ubuntu-24.04
+    # в форке нет CodSpeed-токена с доступом к translation-gang/nuxt (401 при загрузке)
+    continue-on-error: true
     if: github.event_name != 'merge_group'
     needs:
       - build
