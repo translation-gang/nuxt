@@ -505,7 +505,9 @@ jobs:
 
   test-benchmark:
     if: github.event_name != 'merge_group' && !(github.event_name == 'pull_request' && startsWith(github.head_ref, 'release/'))
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    # в форке нет CodSpeed-токена с доступом к translation-gang/nuxt (401 при загрузке)
+    continue-on-error: true
     needs: changes
 
     steps:
@@ -514,7 +516,8 @@ jobs:
           persist-credentials: false
       - uses: voidzero-dev/setup-vp@12ac3887d08942687c0a9b09c59b320aacd7bf11 # v1.22.1
         with:
-          node-version: lts
+          # @codspeed/core несовместим с Node 26 (V8 ABI), держим LTS 24
+          node-version: 24
           cache: true
 
       - name: Prepare test fixtures

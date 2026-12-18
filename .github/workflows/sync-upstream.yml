@@ -8,10 +8,14 @@ on:
 jobs:
   check-docs:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Fetch upstream
         run: |
@@ -38,7 +42,7 @@ jobs:
 
       - name: Create issue if changed
         if: steps.changed.outputs.changed == 'true'
-        uses: peter-evans/create-issue-from-file@v5
+        uses: peter-evans/create-issue-from-file@e8ef132d6df98ed982188e460ebb3b5d4ef3a9cd # v5.0.1
         with:
           title: "[sync] Обновления docs в upstream"
           labels: translation,sync
