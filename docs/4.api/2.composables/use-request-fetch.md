@@ -17,7 +17,7 @@ links:
 ::
 
 ::important
-Headers are only forwarded to paths starting with `/` (such as `/api/cookies`). Requests to an absolute URL, including one pointing at your own app, are sent without them.
+Заголовки пробрасываются только на пути, начинающиеся с `/` (например, `/api/cookies`). Запросы к абсолютному URL, в том числе ведущему на ваше собственное приложение, отправляются без них.
 ::
 
 ::tip

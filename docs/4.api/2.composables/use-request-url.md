@@ -17,7 +17,7 @@ links:
 ::
 
 ::note
-If you have set [`app.baseURL`](/docs/api/nuxt-config#baseurl), the path returned on the server is relative to it, so `/base/about` is served as `/about`. On the client, `useRequestURL` reads `window.location`, which includes the base URL.
+Если задан [`app.baseURL`](/docs/api/nuxt-config#baseurl), путь, возвращаемый на сервере, считается относительно него: `/base/about` отдаётся как `/about`. На клиенте `useRequestURL` читает `window.location`, где base URL уже включён.
 ::
 
 ::code-group
