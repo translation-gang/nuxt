@@ -285,7 +285,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
 
   test-benchmark:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     if: github.event_name != 'merge_group'
     needs:
       - build
