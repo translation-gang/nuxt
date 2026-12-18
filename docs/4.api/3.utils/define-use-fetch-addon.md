@@ -1,23 +1,23 @@
 ---
 title: 'defineUseFetchAddon'
-description: Define a reusable addon that extends composables created with createUseFetch.
+description: 'Определение переиспользуемого аддона, расширяющего composables, созданные через createUseFetch.'
 minimalVersion: "4.6"
 links:
-  - label: Source
+  - label: Исходники
     icon: i-simple-icons-github
     to: https://github.com/nuxt/nuxt/blob/main/packages/nuxt/src/app/composables/addons.ts
     size: xs
 ---
 
-`defineUseFetchAddon` defines a reusable extension for `useFetch` composables created with [`createUseFetch`](/docs/api/composables/create-use-fetch).
+`defineUseFetchAddon` определяет переиспользуемое расширение для composables `useFetch`, созданных через [`createUseFetch`](/docs/api/composables/create-use-fetch).
 
-An addon can declare custom call-site options, wrap the handler with middleware, attach custom reactive logic or extend the returned object.
+Аддон может объявлять собственные опции места вызова, оборачивать обработчик в middleware, добавлять собственную реактивную логику или расширять возвращаемый объект.
 
-## Usage
+## Использование
 
-Pass addons to `createUseFetch` via the `addons` array.
+Передавайте аддоны в `createUseFetch` через массив `addons`.
 
-This addon attaches custom logic: a watcher that refreshes the data whenever the window regains focus and gates it behind a custom `refreshOnFocus` option:
+Этот аддон добавляет собственную логику: watcher, который обновляет данные при возврате фокуса окну, и включает его только при заданной опции `refreshOnFocus`:
 
 ```ts [app/composables/useCustomFetch.ts]
 import { useWindowFocus } from '@vueuse/core'
@@ -49,15 +49,15 @@ const { data } = await useCustomFetch('/some-endpoint', { refreshOnFocus: true }
 </script>
 ```
 
-The addon's `setup` function runs on every call of the composable, and receives the merged options (factory defaults plus caller options).
+Функция `setup` аддона выполняется при каждом вызове composable и получает объединённые опции (значения фабрики по умолчанию плюс опции вызывающего кода).
 
 ::note
-Addons run in the order of the `addons` array, with middleware from the first addon as the outermost wrapper. Listing the same addon object more than once runs it only once.
+Аддоны выполняются в порядке массива `addons`, а middleware первого аддона оказывается самой внешней обёрткой. Если один и тот же объект аддона указан несколько раз, он выполняется только один раз.
 ::
 
-## Custom Options
+## Собственные опции
 
-Declare custom options by annotating the `setup` `options` parameter with `UseFetchAddonOptions<{ ... }>`. The options become part of the created composable's signature, fully typed for callers:
+Объявляйте собственные опции, аннотировав параметр `options` функции `setup` как `UseFetchAddonOptions<{ ... }>`. Опции становятся частью сигнатуры созданного composable и полностью типизированы для вызывающего кода:
 
 ```ts [app/composables/useCustomFetch.ts]
 const auth = defineUseFetchAddon({
@@ -81,11 +81,11 @@ const { data } = await useCustomFetch('/public-endpoint', { auth: false })
 </script>
 ```
 
-Custom options stay in the merged options object, so they are also passed to `$fetch` along with the request options, and `$fetch` ignores keys it does not recognize.
+Собственные опции остаются в объединённом объекте опций, поэтому они вместе с опциями запроса передаются и в `$fetch`, а `$fetch` игнорирует незнакомые ключи.
 
-## Extending the Return Value
+## Расширение возвращаемого значения
 
-If `setup` returns a function, that function is called with the async data instance. Any object it returns is merged into the composable's return value:
+Если `setup` возвращает функцию, она вызывается с экземпляром async data. Любой возвращённый ею объект сливается с возвращаемым значением composable:
 
 ```ts
 const timestamps = defineUseFetchAddon({
@@ -114,7 +114,7 @@ const { data, refreshedAt } = await useCustomFetch('/modules')
 
 ## Middleware
 
-Middleware wraps the execution of the request handler. Call `next()` to continue the chain (and get the resolved data), or throw to abort. Middleware from the first addon is the outermost wrapper:
+Middleware оборачивает выполнение обработчика запроса. Вызовите `next()`, чтобы продолжить цепочку (и получить разрешённые данные), или бросьте исключение, чтобы прервать. Middleware первого аддона — самая внешняя обёртка:
 
 ```ts
 const minDuration = defineUseFetchAddon({
@@ -130,9 +130,9 @@ const minDuration = defineUseFetchAddon({
 })
 ```
 
-## Contributing to the Auto-Generated Key
+## Участие в автогенерируемом ключе
 
-Custom options are **not** part of the auto-generated key by default. If a custom option affects the response, provide a `key` resolver so calls with different values do not share a cached entry. Return a serializable value, or `undefined` to contribute nothing:
+Собственные опции по умолчанию **не** входят в автогенерируемый ключ. Если собственная опция влияет на ответ, предоставьте резолвер `key`, чтобы вызовы с разными значениями не делили одну кэшированную запись. Возвращайте сериализуемое значение или `undefined`, чтобы ничего не добавлять:
 
 ```ts
 const scoped = defineUseFetchAddon({
@@ -145,18 +145,18 @@ const scoped = defineUseFetchAddon({
 ```
 
 ::warning
-Declare `setup` before `key`. TypeScript infers the custom options from the `setup` parameter annotation, and a `key` resolver written before a `setup` that returns an extension function is checked first and typed with empty options.
+Объявляйте `setup` до `key`. TypeScript выводит собственные опции из аннотации параметра `setup`, а резолвер `key`, записанный до `setup`, возвращающего функцию-расширение, проверяется первым и типизируется пустыми опциями.
 ::
 
-## Wrapping `then`, `catch` and `finally`
+## Оборачивание `then`, `catch` и `finally`
 
-As an advanced escape hatch, the extension object may include `then`, `catch` or `finally` functions. These are not merged into the instance. Instead they wrap the corresponding method of the awaitable promise, receiving the original method as their first argument.
+Как продвинутый механизм обхода, объект расширения может включать функции `then`, `catch` или `finally`. Они не сливаются с экземпляром. Вместо этого они оборачивают соответствующий метод ожидаемого промиса, получая исходный метод первым аргументом.
 
 ::note
-When several addons wrap the same method, the wrappers are composed in the order of the `addons` array: the first addon's wrapper wraps all the following ones, just as its middleware would.
+Когда несколько аддонов оборачивают один и тот же метод, обёртки компонуются в порядке массива `addons`: обёртка первого аддона оборачивает все последующие, как и его middleware.
 ::
 
-## Type
+## Тип
 
 ```ts [Signature]
 function defineUseFetchAddon<Opts extends Record<string, any> = {}, Ext = {}> (addon: {
@@ -166,5 +166,5 @@ function defineUseFetchAddon<Opts extends Record<string, any> = {}, Ext = {}> (a
 ```
 
 ::note
-`middleware`, `onRequest`, `onRequestError`, `onResponse` and `onResponseError` are always normalized to arrays, so interceptors from the caller and from other addons are preserved.
+`middleware`, `onRequest`, `onRequestError`, `onResponse` и `onResponseError` всегда нормализуются в массивы, поэтому интерсепторы вызывающего кода и других аддонов сохраняются.
 ::
