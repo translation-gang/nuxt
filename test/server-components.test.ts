@@ -6,8 +6,10 @@ import { normalize } from 'pathe'
 import { $fetch, fetch, setup, startServer } from '@nuxt/test-utils/e2e'
 import type { NuxtIslandResponse } from 'nuxt/app'
 import { computeIslandHash, serializeIslandProps } from '../packages/nuxt/src/app/island-hash'
+import { MAX_VFOR_LENGTH } from '../packages/nuxt/src/app/components/vfor'
+import { MAX_ISLAND_BODY_BYTES } from '../packages/nitro-server/src/runtime/utils/island-props'
 
-import { isDev, isWebpack } from './matrix'
+import { isDev, isRenderingJson, isWebpack } from './matrix'
 import { renderPage } from './utils'
 
 function islandURL (name: string, opts: { props?: Record<string, any>, context?: Record<string, any> } = {}) {
@@ -176,6 +178,13 @@ describe('server components/islands', () => {
 
     expect(await page.innerHTML('head')).toContain('<meta name="author" content="Nuxt">')
     await page.close()
+  })
+
+  // JS payloads are serialised with `devalue` on the nitro side, which does not run the app's
+  // payload reducers, so the island stub that keeps the html out of the payload never applies.
+  it.skipIf(!isRenderingJson)('/server-page - should ship island html only once in the initial response', async () => {
+    const html = await $fetch<string>('/server-page')
+    expect(html.match(/Hello this is a server page/g)).toHaveLength(1)
   })
 })
 
@@ -462,6 +471,17 @@ describe('component islands', () => {
     await page.locator('#server-page').waitFor()
   })
 
+  it.skipIf(isDev)('should render an island shared by prerendered pages only once', async () => {
+    const [a, b] = await Promise.all([
+      $fetch<string>('/prerender/island-a'),
+      $fetch<string>('/prerender/island-b'),
+    ])
+    const renderId = (html: string) => html.match(/id="prerender-dedupe"[^>]*>([^<]*)</)?.[1]?.trim()
+
+    expect(renderId(a)).toBeTruthy()
+    expect(renderId(a)).toBe(renderId(b))
+  })
+
   it('should show error on 404 error for server pages during client navigation', async () => {
     const { page } = await renderPage('/')
     await page.click('[href="/server-components/lost-page"]')
@@ -527,6 +547,127 @@ describe('hash binding', () => {
       props: JSON.stringify({ bool: false, number: 1, str: 's', obj: {} }),
     }))
     expect(res.status).toBe(400)
+  })
+
+  it('rejects array props even when the hash matches their indexed form', async () => {
+    const name = 'PureComponent'
+    const hashId = computeIslandHash(name, serializeIslandProps({ 0: 3, 1: 0, 2: 3 }), {}, undefined)
+    const res = await fetch(withQuery(`/__nuxt_island/${name}_${hashId}.json`, {
+      props: JSON.stringify([3, 0, 3]),
+    }))
+    expect(res.status).toBe(400)
+  })
+
+  it('rejects primitive props', async () => {
+    const name = 'PureComponent'
+    const hashId = computeIslandHash(name, serializeIslandProps({}), {}, undefined)
+    const res = await fetch(withQuery(`/__nuxt_island/${name}_${hashId}.json`, {
+      props: 'false',
+    }))
+    expect(res.status).toBe(400)
+  })
+
+  it('rejects null props', async () => {
+    const name = 'PureComponent'
+    const hashId = computeIslandHash(name, serializeIslandProps({}), {}, undefined)
+    const res = await fetch(withQuery(`/__nuxt_island/${name}_${hashId}.json`, {
+      props: 'null',
+    }))
+    expect(res.status).toBe(400)
+  })
+})
+
+describe('denial-of-service protections', () => {
+  it('rejects an oversized island body before hashing', async () => {
+    const props = JSON.stringify(Object.fromEntries(Array.from({ length: 150_000 }, (_, i) => [`k${i}`, i])))
+    expect(props.length).toBeGreaterThan(MAX_ISLAND_BODY_BYTES)
+    const res = await fetch('/__nuxt_island/PureComponent_deadbeef.json', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ props }),
+    })
+    expect(res.status).toBe(413)
+  })
+
+  it('rejects an oversized chunked island body without content-length', async () => {
+    const chunk = JSON.stringify(Object.fromEntries(Array.from({ length: 10_000 }, (_, i) => [`k${i}`, i])))
+    const body = new ReadableStream<Uint8Array>({
+      start (controller) {
+        for (let i = 0; i < 20; i++) {
+          controller.enqueue(new TextEncoder().encode(chunk))
+        }
+        controller.close()
+      },
+    })
+    const res = await fetch('/__nuxt_island/PureComponent_deadbeef.json', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body,
+      // @ts-expect-error `duplex` is required for a streamed request body but missing from the types
+      duplex: 'half',
+    })
+    expect(res.status).toBe(413)
+  })
+
+  it('rejects a deeply nested island body before hashing', async () => {
+    const props = '['.repeat(500) + ']'.repeat(500)
+    const res = await fetch('/__nuxt_island/PureComponent_deadbeef.json', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ props }),
+    })
+    expect(res.status).toBe(400)
+  })
+
+  it('still accepts a well-formed small island body', async () => {
+    const name = 'PureComponent'
+    const props = { bool: false, number: 1, str: 's', obj: {} }
+    const hashId = computeIslandHash(name, serializeIslandProps(props), {}, undefined)
+    const res = await fetch(`/__nuxt_island/${name}_${hashId}.json`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ props: serializeIslandProps(props) }),
+    })
+    expect(res.status).toBe(200)
+  })
+
+  // Bounds both the plain-element path (`ssrRenderList`) and the slot path (`vforToArray`).
+  it('bounds plain and slot v-for over a large-integer prop', async () => {
+    const result = await $fetch<NuxtIslandResponse>(islandURL('BoundedVForComponent', { props: { count: 10_000_000 } }))
+    expect(result.html.match(/class="plain-item"/g)?.length ?? 0).toBe(MAX_VFOR_LENGTH)
+    expect(result.slots?.loop?.props?.length ?? 0).toBe(MAX_VFOR_LENGTH)
+    expect(result.slots?.loop?.fallback?.match(/class="slot-item"/g)?.length ?? 0).toBe(MAX_VFOR_LENGTH)
+  })
+
+  it('renders a small v-for prop unchanged', async () => {
+    const result = await $fetch<NuxtIslandResponse>(islandURL('BoundedVForComponent', { props: { count: 3 } }))
+    expect(result.html.match(/class="plain-item"/g)?.length ?? 0).toBe(3)
+    expect(result.slots?.loop?.props?.length ?? 0).toBe(3)
+    expect(result.slots?.loop?.fallback?.match(/class="slot-item"/g)?.length ?? 0).toBe(3)
+  })
+})
+
+describe('reserved island prop keys', () => {
+  // Without `vue.runtimeCompiler` a `template` value is inert, so data that merely contains
+  // that key (e.g. CMS content) must still render.
+  it('allows a nested template key when the runtime compiler is disabled', async () => {
+    const props = { content: { template: 'blog' } }
+    const result = await $fetch<NuxtIslandResponse>(islandURL('PureComponent', { props }))
+    expect(result.html).toBeTruthy()
+  })
+
+  it('rejects a top-level `as` prop the island does not declare', async () => {
+    const res = await fetch(islandURL('PureComponent', { props: { as: 'iframe' } }))
+    expect(res.status).toBe(400)
+    // the reason is fixed, so a caller cannot probe which islands declare which props
+    const body = await res.text()
+    expect(body).toContain('Invalid island request props')
+    expect(body).not.toContain('declare')
+  })
+
+  it('renders a top-level `as` prop the island declares', async () => {
+    const result = await $fetch<NuxtIslandResponse>(islandURL('AsPropComponent', { props: { as: 'section' } }))
+    expect(result.html).toContain('as: section')
   })
 })
 

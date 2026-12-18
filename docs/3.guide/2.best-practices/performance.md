@@ -12,7 +12,7 @@ Nuxt предлагает несколько встроенных механиз
 
 ### Ссылки
 
-[`<NuxtLink>`](/docs/3.x/api/components/nuxt-link) заменяет и компонент `<RouterLink>` из Vue Router, и обычный тег `<a>`. Он определяет, внутренняя ссылка или внешняя, и рендерит её с доступными оптимизациями (предзагрузка, атрибуты по умолчанию и т.д.).
+[`<NuxtLink>`](/docs/api/components/nuxt-link) заменяет и компонент `<RouterLink>` из Vue Router, и обычный тег `<a>`. Он определяет, внутренняя ссылка или внешняя, и рендерит её с доступными оптимизациями (предзагрузка, атрибуты по умолчанию и т.д.).
 
 ```html
 <template>
@@ -42,7 +42,7 @@ export default defineNuxtConfig({
 })
 ```
 
-:read-more{title="Компонент NuxtLink" to="/docs/3.x/api/components/nuxt-link"}
+:read-more{title="Компонент NuxtLink" to="/docs/api/components/nuxt-link"}
 
 ### Гибридный рендеринг
 
@@ -71,7 +71,7 @@ export default defineNuxtConfig({
 
 Сервер Nuxt автоматически регистрирует соответствующие middleware и оборачивает маршруты обработчиками кэша на уровне Nitro.
 
-:read-more{title="Гибридный рендеринг" to="/docs/3.x/guide/concepts/rendering#hybrid-rendering"}
+:read-more{title="Гибридный рендеринг" to="/docs/guide/concepts/rendering#hybrid-rendering"}
 
 ### Ленивая загрузка компонентов
 
@@ -93,7 +93,7 @@ const show = ref(false)
 
 Префикс `Lazy` откладывает загрузку кода компонента до нужного момента и помогает уменьшить размер JS-бандла.
 
-:read-more{title="Ленивая загрузка компонентов" to="/docs/3.x/directory-structure/components#dynamic-imports"}
+:read-more{title="Ленивая загрузка компонентов" to="/docs/directory-structure/components#dynamic-imports"}
 
 ### Отложенная гидратация
 
@@ -109,13 +109,13 @@ const show = ref(false)
 
 Часто имеет смысл откладывать гидратацию до появления в области просмотра или до завершения более приоритетных задач браузера.
 
-:read-more{title="Отложенная гидратация" to="/docs/3.x/directory-structure/components#delayed-or-lazy-hydration"}
+:read-more{title="Отложенная гидратация" to="/docs/directory-structure/components#delayed-or-lazy-hydration"}
 
 ### Получение данных
 
-Чтобы не запрашивать одни и те же данные дважды (на сервере и на клиенте), в Nuxt есть [`useFetch`](/docs/3.x/api/composables/use-fetch) и [`useAsyncData`](/docs/3.x/api/composables/use-async-data). Если запрос выполнен на сервере, данные передаются клиенту в payload, без повторного запроса.
+Чтобы не запрашивать одни и те же данные дважды (на сервере и на клиенте), в Nuxt есть [`useFetch`](/docs/api/composables/use-fetch) и [`useAsyncData`](/docs/api/composables/use-async-data). Если запрос выполнен на сервере, данные передаются клиенту в payload, без повторного запроса.
 
-:read-more{title="Получение данных" to="/docs/3.x/getting-started/data-fetching"}
+:read-more{title="Получение данных" to="/docs/getting-started/data-fetching"}
 
 ## Основные модули Nuxt
 
@@ -129,7 +129,7 @@ const show = ref(false)
 
 :video-accordion{title="Видео LearnVue о Nuxt Image" videoId="_UBff2eqGY0"}
 
-[`<NuxtImg>`](/docs/3.x/api/components/nuxt-img) заменяет обычный `<img>` и добавляет:
+[`<NuxtImg>`](/docs/api/components/nuxt-img) заменяет обычный `<img>` и добавляет:
 
 * встроенный провайдер для локальных и удалённых изображений;
 * преобразование `src` в URL с современными форматами (WebP, Avif);
@@ -219,7 +219,7 @@ onLoaded((gtag) => {
 
 ### Nuxi Analyze
 
-[Команда](/docs/3.x/api/commands/analyze) `nuxi` анализирует продакшен-бандл Nuxt-приложения. Используется `vite-bundle-visualizer` (аналог `webpack-bundle-analyzer`) и строится наглядная карта бандла — видно, что занимает больше всего места.
+[Команда](/docs/api/commands/analyze) `nuxi` анализирует продакшен-бандл Nuxt-приложения. Используется `vite-bundle-visualizer` (аналог `webpack-bundle-analyzer`) и строится наглядная карта бандла — видно, что занимает больше всего места.
 
 Крупный блок в визуализации часто сигнализирует, что пора оптимизировать: разбить на части, подключить ленивую загрузку или заменить зависимость, особенно если это тяжёлая сторонняя библиотека.
 
@@ -227,7 +227,7 @@ onLoaded((gtag) => {
 
 ### Nuxt DevTools
 
-[Nuxt DevTools](https://devtools.nuxt.com/) даёт прозрачность по приложению: где узкие места по производительности и как устроена конфигурация.
+[Nuxt DevTools](/modules/devtools) даёт прозрачность по приложению: где узкие места по производительности и как устроена конфигурация.
 
 ![Пример Nuxt DevTools](https://user-images.githubusercontent.com/11247099/217670806-fb39aeff-3881-44e5-b9c8-6c757f5925fc.png)
 

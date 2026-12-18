@@ -39,8 +39,8 @@ npx nuxt module add <MODULENAME> [--cwd=<directory>] [--logLevel=<silent|info|ve
 При запуске:
 
 - модуль устанавливается как зависимость через ваш менеджер пакетов
-- запись добавляется в [package.json](/docs/3.x/directory-structure/package)
-- обновляется [`nuxt.config`](/docs/3.x/directory-structure/nuxt-config)
+- запись добавляется в файл [package.json](/docs/directory-structure/package)
+- обновляется файл [`nuxt.config`](/docs/directory-structure/nuxt-config)
 
 **Пример:**
 

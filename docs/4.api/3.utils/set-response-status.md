@@ -13,7 +13,7 @@ Nuxt предоставляет композаблы и утилиты для п
 `setResponseStatus` задает statusCode (и необязательно statusMessage) ответа.
 
 ::important
-`setResponseStatus` может быть вызван только в [Nuxt-контексте](/docs/3.x/guide/going-further/nuxt-app#the-nuxt-context).
+`setResponseStatus` может быть вызван только в [Nuxt-контексте](/docs/guide/going-further/nuxt-app#the-nuxt-context).
 ::
 
 ```ts
@@ -33,4 +33,4 @@ if (event) {
 В браузере `setResponseStatus` не будет иметь никакого эффекта.
 ::
 
-:read-more{to="/docs/3.x/getting-started/error-handling"}
+:read-more{to="/docs/getting-started/error-handling"}

@@ -14,7 +14,7 @@ links:
 Рекомендуемый способ задавать метатеги: безопаснее по XSS и удобнее в TypeScript.
 ::
 
-:read-more{to="/docs/3.x/getting-started/seo-meta"}
+:read-more{to="/docs/getting-started/seo-meta"}
 
 ## Использование
 
@@ -48,7 +48,7 @@ useSeoMeta({
 
 Более 100 полей; полный перечень — в [исходниках zhead](https://github.com/harlan-zw/zhead/blob/main/packages/zhead/src/metaFlat.ts#L1035).
 
-:read-more{to="/docs/3.x/getting-started/seo-meta"}
+:read-more{to="/docs/getting-started/seo-meta"}
 
 ## Производительность
 
@@ -76,4 +76,4 @@ useSeoMeta({
 </script>
 ```
 
-Раньше для этого использовали [`useServerSeoMeta`](/docs/3.x/api/composables/use-server-seo-meta); этот подход предпочтительнее.
+Раньше для этого использовали [`useServerSeoMeta`](/docs/api/composables/use-server-seo-meta), но он устарел в пользу этого подхода.

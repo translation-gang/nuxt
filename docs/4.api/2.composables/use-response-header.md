@@ -12,7 +12,7 @@ links:
 Композабл доступен в Nuxt v3.14+.
 ::
 
-Композабл `useResponseHeader` задаёт произвольный заголовок ответа на страницах, в компонентах и в плагинах.
+Композабл [`useResponseHeader`](/docs/api/composables/use-response-header) задаёт произвольный заголовок ответа на страницах, в компонентах и в плагинах.
 
 ```ts
 // Произвольный заголовок ответа
@@ -37,7 +37,7 @@ header.value = 'my-value'
 </template>
 ```
 
-`useResponseHeader` можно вызывать, например, в [middleware](/docs/3.x/directory-structure/middleware) Nuxt, чтобы задать заголовок ответа для группы страниц.
+`useResponseHeader` можно вызывать, например, в [middleware](/docs/directory-structure/middleware) Nuxt, чтобы задать заголовок ответа для группы страниц.
 
 ```ts [middleware/my-header-middleware.ts]
 export default defineNuxtRouteMiddleware((to, from) => {

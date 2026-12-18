@@ -9,7 +9,7 @@ links:
 ---
 
 ::note
-Middleware маршрутов - это защитники навигации, хранящиеся в директории [`middleware/`](/docs/3.x/directory-structure/middleware) вашего приложения Nuxt (за исключением случаев, когда [задано иное](/docs/3.x/api/nuxt-config#middleware)).
+Middleware маршрутов - это защитники навигации, хранящиеся в директории [`middleware/`](/docs/directory-structure/middleware) вашего приложения Nuxt (за исключением случаев, когда [задано иное](/docs/api/nuxt-config#middleware)).
 ::
 
 ## Тип
@@ -31,7 +31,7 @@ interface AddRouteMiddlewareOptions {
 
 Middleware маршрута может быть либо строкой, либо функцией типа `RouteMiddleware`. Функция принимает следующий маршрут `to` в качестве первого аргумента и текущий маршрут `from` в качестве второго аргумента, оба из которых являются объектами маршрута Vue.
 
-Узнайте больше о доступных свойствах [объектов маршрута](/docs/3.x/api/composables/use-route).
+Узнайте больше о доступных свойствах [объектов маршрута](/docs/api/composables/use-route).
 
 ### `middleware`
 

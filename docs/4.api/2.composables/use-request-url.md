@@ -11,7 +11,7 @@ links:
 `useRequestURL` — вспомогательная функция, возвращающая объект [`URL`](https://developer.mozilla.org/en-US/docs/Web/API/URL/URL) одинаково на сервере и на клиенте.
 
 ::important
-При [гибридном рендеринге](/docs/3.x/guide/concepts/rendering#hybrid-rendering) со стратегиями кэширования все заголовки входящего запроса отбрасываются при отдаче ответа из кэша через [слой кэширования Nitro](https://nitro.build/guide/cache) (то есть для `host` в `useRequestURL` может вернуться `localhost`).
+При [гибридном рендеринге](/docs/guide/concepts/rendering#hybrid-rendering) со стратегиями кэширования все заголовки входящего запроса отбрасываются при отдаче ответа из кэша через [слой кэширования Nitro](https://nitro.build/guide/cache) (то есть для `host` в `useRequestURL` может вернуться `localhost`).
 
 Задайте опцию [`cache.varies`](https://nitro.build/guide/cache#options), чтобы при кэшировании и выдаче ответа учитывались нужные заголовки — например `host` и `x-forwarded-host` в мультитенантных средах.
 ::

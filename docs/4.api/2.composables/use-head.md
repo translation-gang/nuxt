@@ -28,7 +28,7 @@ useHead({
 ```
 
 ::warning
-Если данные приходят от пользователя или из другого недоверенного источника, используйте [`useHeadSafe`](/docs/3.x/api/composables/use-head-safe).
+Если данные приходят от пользователя или из другого недоверенного источника, рекомендуем использовать [`useHeadSafe`](/docs/api/composables/use-head-safe).
 ::
 
 ::note
@@ -181,4 +181,4 @@ useHead({
 </script>
 ```
 
-:read-more{to="/docs/3.x/getting-started/seo-meta"}
+:read-more{to="/docs/getting-started/seo-meta"}

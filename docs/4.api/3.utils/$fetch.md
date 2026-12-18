@@ -11,16 +11,16 @@ links:
 Nuxt использует [ofetch](https://github.com/unjs/ofetch) и предоставляет глобально доступную вспомогательную функцию `$fetch` для выполнения HTTP-запросов в приложении Vue или в маршрутах API.
 
 ::tip{icon="i-lucide-rocket"}
-При SSR вызов `$fetch` к внутренним [API-маршрутам](/docs/3.x/directory-structure/server) напрямую вызывает соответствующий обработчик (эмуляция запроса), **без лишнего HTTP-запроса**.
+При SSR вызов `$fetch` к внутренним [API-маршрутам](/docs/directory-structure/server) напрямую вызывает соответствующий обработчик (эмуляция запроса), **без лишнего HTTP-запроса**.
 ::
 
 ::note{color="blue" icon="i-lucide-info"}
-Если в компонентах вызывать `$fetch` без обёртки [`useAsyncData`](/docs/3.x/api/composables/use-async-data), данные запрашиваются дважды: сначала на сервере, затем снова на клиенте при гидратации — `$fetch` не переносит состояние с сервера на клиент, поэтому клиент вынужден загрузить данные заново.
+Если в компонентах вызывать `$fetch` без обёртки [`useAsyncData`](/docs/api/composables/use-async-data), данные запрашиваются дважды: сначала на сервере, затем снова на клиенте при гидратации — `$fetch` не переносит состояние с сервера на клиент, поэтому клиент вынужден загрузить данные заново.
 ::
 
 ## Использование
 
-Для предотвращения двойного извлечения данных при получении данных компонента мы рекомендуем использовать [`useFetch`](/docs/3.x/api/composables/use-fetch) или [`useAsyncData`](/docs/3.x/api/composables/use-async-data) + `$fetch`.
+Для предотвращения двойного извлечения данных при получении данных компонента мы рекомендуем использовать [`useFetch`](/docs/api/composables/use-fetch) или [`useAsyncData`](/docs/api/composables/use-async-data) + `$fetch`.
 
 ```vue [app.vue]
 <script setup lang="ts">
@@ -35,7 +35,7 @@ const { data } = await useFetch('/api/item')
 </script>
 ```
 
-:read-more{to="/docs/3.x/getting-started/data-fetching"}
+:read-more{to="/docs/getting-started/data-fetching"}
 
 Вы можете использовать `$fetch` в любых методах, которые выполняются только на клиенте.
 
@@ -97,4 +97,4 @@ const { data } = await useAsyncData(() => requestFetch('/api/cookies'))
 </script>
 ```
 
-При вызове `useFetch` с относительным URL на сервере Nuxt использует [`useRequestFetch`](/docs/3.x/api/composables/use-request-fetch) для проксирования заголовков и cookie (кроме тех, что не следует пересылать, например `host`).
+При вызове `useFetch` с относительным URL на сервере Nuxt использует [`useRequestFetch`](/docs/api/composables/use-request-fetch) для проксирования заголовков и cookie (кроме тех, что не следует пересылать, например `host`).

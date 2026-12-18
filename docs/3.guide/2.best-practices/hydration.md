@@ -47,7 +47,7 @@ const userTheme = localStorage.getItem('theme') || 'light'
 </script>
 ```
 
-**Решение**: можно использовать [`useCookie`](/docs/3.x/api/composables/use-cookie):
+**Решение**: можно использовать [`useCookie`](/docs/api/composables/use-cookie):
 
 ```html
 <template>
@@ -144,7 +144,7 @@ const greeting = hour < 12 ? 'Доброе утро' : 'Добрый день'
 </script>
 ```
 
-**Решение**: компонент [`NuxtTime`](/docs/3.x/api/components/nuxt-time) или логика на клиенте:
+**Решение**: компонент [`NuxtTime`](/docs/api/components/nuxt-time) или логика на клиенте:
 
 ```html
 <template>
@@ -178,8 +178,8 @@ onMounted(() => {
 
 ## Кратко
 
-1. **Композаблы, дружественные к SSR**: [`useFetch`](/docs/3.x/api/composables/use-fetch), [`useAsyncData`](/docs/3.x/api/composables/use-async-data), [`useState`](/docs/3.x/api/composables/use-state).
-2. **Код только для браузера**: компонент [`ClientOnly`](/docs/3.x/api/components/client-only).
+1. **Композаблы, дружественные к SSR**: [`useFetch`](/docs/api/composables/use-fetch), [`useAsyncData`](/docs/api/composables/use-async-data), [`useState`](/docs/api/composables/use-state).
+2. **Код только для браузера**: компонент [`ClientOnly`](/docs/api/components/client-only).
 3. **Одинаковые источники данных**: сервер и клиент должны получать согласованные данные.
 4. **Без побочных эффектов в setup**: браузерный код — в `onMounted`.
 

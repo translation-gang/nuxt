@@ -11,7 +11,7 @@ links:
 При предварительном рендеринге вы можете подсказать Nitro предварительно отрендерить дополнительные пути, даже если их URL-адреса не отображаются в HTML-коде сгенерированной страницы.
 
 ::important
-`prerenderRoutes` может быть вызвана только в рамках [контекста Nuxt](/docs/3.x/guide/going-further/nuxt-app#the-nuxt-context).
+`prerenderRoutes` может быть вызвана только в рамках [контекста Nuxt](/docs/guide/going-further/nuxt-app#the-nuxt-context).
 ::
 
 ::note

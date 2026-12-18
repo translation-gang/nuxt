@@ -55,14 +55,14 @@ await callOnce(async () => {
 Режим `navigation` доступен с [Nuxt v3.15](/blog/v3-15).
 ::
 
-::tip{to="/docs/3.x/getting-started/state-management#usage-with-pinia"}
+::tip{to="/docs/getting-started/state-management#usage-with-pinia"}
 `callOnce` полезен в сочетании с [модулем Pinia](/modules/pinia) для вызова действий хранилища.
 ::
 
-:read-more{to="/docs/3.x/getting-started/state-management"}
+:read-more{to="/docs/getting-started/state-management"}
 
 ::warning
-Обратите внимание, что `callOnce` ничего не возвращает. Если вы хотите выполнять получение данных во время SSR, вы должны использовать [`useAsyncData`](/docs/3.x/api/composables/use-async-data) или [`useFetch`](/docs/3.x/api/composables/use-fetch).
+Обратите внимание, что `callOnce` ничего не возвращает. Если вы хотите выполнять получение данных во время SSR, вы должны использовать [`useAsyncData`](/docs/api/composables/use-async-data) или [`useFetch`](/docs/api/composables/use-fetch).
 ::
 
 ::note

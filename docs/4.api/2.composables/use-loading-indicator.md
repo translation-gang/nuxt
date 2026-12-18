@@ -10,8 +10,8 @@ links:
 
 ## Описание
 
-Композабл возвращает состояние индикатора загрузки страницы. Им пользуется [`<NuxtLoadingIndicator>`](/docs/3.x/api/components/nuxt-loading-indicator); состоянием можно управлять из кода.
-Он реагирует на хуки [`page:loading:start`](/docs/3.x/api/advanced/hooks#app-hooks-runtime) и [`page:loading:end`](/docs/3.x/api/advanced/hooks#app-hooks-runtime).
+Композабл возвращает состояние индикатора загрузки страницы. Им пользуется [`<NuxtLoadingIndicator>`](/docs/api/components/nuxt-loading-indicator); состоянием можно управлять из кода.
+Он подписывается на хуки [`page:loading:start`](/docs/api/advanced/hooks#app-hooks-runtime) и [`page:loading:end`](/docs/api/advanced/hooks#app-hooks-runtime), чтобы менять своё состояние.
 
 ## Параметры
 

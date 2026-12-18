@@ -33,6 +33,6 @@ npx nuxt devtools <COMMAND> [ROOTDIR] [--cwd=<directory>]
 `--cwd=<directory>` |  | Рабочая директория; переопределяет ROOTDIR (по умолчанию: `.`)
 <!--/devtools-opts-->
 
-::read-more{icon="i-simple-icons-nuxtdotjs" to="https://devtools.nuxt.com" target="\_blank"}
+::read-more{icon="i-simple-icons-nuxtdotjs" to="/modules/devtools"}
 Подробнее о **Nuxt DevTools**.
 ::

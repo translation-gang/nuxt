@@ -8,10 +8,10 @@ links:
     size: xs
 ---
 
-`useLazyAsyncData` — обёртка над [`useAsyncData`](/docs/3.x/api/composables/use-async-data), которая запускает навигацию до завершения обработчика за счёт `lazy: true`.
+`useLazyAsyncData` — обёртка над [`useAsyncData`](/docs/api/composables/use-async-data), которая запускает навигацию до завершения обработчика за счёт `lazy: true`.
 
 ::note
-По умолчанию [`useAsyncData`](/docs/3.x/api/composables/use-async-data) блокирует навигацию, пока асинхронный обработчик не завершится. `useLazyAsyncData` позволяет перейти по маршруту сразу, а загрузка данных продолжается в фоне.
+По умолчанию [`useAsyncData`](/docs/api/composables/use-async-data) блокирует навигацию, пока асинхронный обработчик не завершится. `useLazyAsyncData` позволяет перейти по маршруту сразу, а загрузка данных продолжается в фоне.
 ::
 
 ## Использование
@@ -57,19 +57,19 @@ export function useLazyAsyncData<DataT, ErrorT> (
 ): AsyncData<DataT, ErrorT>
 ```
 
-Сигнатура совпадает с [`useAsyncData`](/docs/3.x/api/composables/use-async-data).
+`useLazyAsyncData` имеет ту же сигнатуру, что и [`useAsyncData`](/docs/api/composables/use-async-data).
 
 ## Параметры
 
-Те же, что у [`useAsyncData`](/docs/3.x/api/composables/use-async-data), с автоматическим `lazy: true`.
+`useLazyAsyncData` принимает те же параметры, что и [`useAsyncData`](/docs/api/composables/use-async-data), но опция `lazy` автоматически устанавливается в `true`.
 
-:read-more{to="/docs/3.x/api/composables/use-async-data#parameters"}
+:read-more{to="/docs/api/composables/use-async-data#params"}
 
 ## Возвращаемые значения
 
-Те же, что у [`useAsyncData`](/docs/3.x/api/composables/use-async-data).
+`useLazyAsyncData` возвращает те же значения, что и [`useAsyncData`](/docs/api/composables/use-async-data).
 
-:read-more{to="/docs/3.x/api/composables/use-async-data#return-values"}
+:read-more{to="/docs/api/composables/use-async-data#return-values"}
 
 ## Пример
 
@@ -92,4 +92,4 @@ watch(count, (newCount) => {
 </template>
 ```
 
-:read-more{to="/docs/3.x/getting-started/data-fetching"}
+:read-more{to="/docs/getting-started/data-fetching"}

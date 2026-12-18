@@ -14,7 +14,7 @@ links:
 Nuxt уже автоматически предзагружает нужные маршруты, если вы используете компонент `NuxtLink`.
 ::
 
-:read-more{to="/docs/3.x/api/components/nuxt-link"}
+:read-more{to="/docs/api/components/nuxt-link"}
 
 ## Пример
 
@@ -34,7 +34,7 @@ const submit = async () => {
 }
 ```
 
-:read-more{to="/docs/3.x/api/utils/navigate-to"}
+:read-more{to="/docs/api/utils/navigate-to"}
 
 ::note
 На сервере `preloadRouteComponents` не имеет эффекта.

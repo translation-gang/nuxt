@@ -10,7 +10,7 @@ links:
 
 ## Использование
 
-Функция `navigateTo` доступна как на сервере, так и на клиенте. Ее можно использовать внутри [Nuxt-контекста](/docs/3.x/guide/going-further/nuxt-app#the-nuxt-context) или напрямую для осуществления постраничной навигации.
+Функция `navigateTo` доступна как на сервере, так и на клиенте. Ее можно использовать внутри [Nuxt-контекста](/docs/guide/going-further/nuxt-app#the-nuxt-context) или напрямую для осуществления постраничной навигации.
 
 ::warning
 Всегда используйте `await` или `return` с результатом вызова `navigateTo`.
@@ -68,7 +68,7 @@ export default defineNuxtRouteMiddleware((to, from) => {
 
 Здесь `navigateTo` вызывается, но не возвращается — возможны сюрпризы в поведении.
 
-:read-more{to="/docs/3.x/directory-structure/middleware"}
+:read-more{to="/docs/directory-structure/middleware"}
 
 ### Переход на внешний URL
 

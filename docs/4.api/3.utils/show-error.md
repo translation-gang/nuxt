@@ -8,7 +8,7 @@ links:
     size: xs
 ---
 
-В рамках [Nuxt-контекста](/docs/3.x/guide/going-further/nuxt-app#the-nuxt-context) вы можете использовать `showError`, чтобы показать ошибку.
+В рамках [Nuxt-контекста](/docs/guide/going-further/nuxt-app#the-nuxt-context) вы можете использовать `showError`, чтобы показать ошибку.
 
 **Параметры:**
 
@@ -22,10 +22,10 @@ showError({
 })
 ```
 
-Ошибка устанавливается в состоянии с помощью [`useError()`](/docs/3.x/api/composables/use-error) для создания реактивного и подходящего для SSR общего состояния ошибки между компонентами.
+Ошибка устанавливается в состоянии с помощью [`useError()`](/docs/api/composables/use-error) для создания реактивного и подходящего для SSR общего состояния ошибки между компонентами.
 
 ::tip
 `showError` вызывает хук `app:error`.
 ::
 
-:read-more{to="/docs/3.x/getting-started/error-handling"}
+:read-more{to="/docs/getting-started/error-handling"}

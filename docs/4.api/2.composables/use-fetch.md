@@ -8,7 +8,7 @@ links:
     size: xs
 ---
 
-Этот композабл — удобная обёртка над [`useAsyncData`](/docs/3.x/api/composables/use-async-data) и [`$fetch`](/docs/3.x/api/utils/dollarfetch).
+Этот композабл — удобная обёртка над [`useAsyncData`](/docs/api/composables/use-async-data) и [`$fetch`](/docs/api/utils/dollarfetch).
 Он сам строит ключ из URL и параметров запроса, подсказывает типы для URL по серверным маршрутам и выводит тип ответа API.
 
 ::note
@@ -25,7 +25,7 @@ const { data, status, error, refresh, clear } = await useFetch('/api/modules', {
 </script>
 ```
 
-::warning{to="/docs/3.x/guide/recipes/custom-usefetch#custom-usefetchuseasyncdata"}
+::warning{to="/docs/guide/recipes/custom-usefetch#custom-usefetchuseasyncdata"}
 Если вы используете собственную обёртку над `useFetch`, не используйте `await` внутри неё — это может дать непредсказуемое поведение. См. рецепт про пользовательский `useFetch`/`useAsyncData`.
 ::
 
@@ -83,7 +83,7 @@ const { data: post } = await useFetch(() => `/api/posts/${id.value}`)
 При одинаковом URL и опциях в нескольких компонентах общие `data`, `error` и `status` — состояние согласовано между ними.
 
 ::tip
-Состояние с ключом из `useFetch` доступно в приложении через [`useNuxtData`](/docs/3.x/api/composables/use-nuxt-data).
+Состояние с ключом из `useFetch` доступно в приложении через [`useNuxtData`](/docs/api/composables/use-nuxt-data).
 ::
 
 ::warning
@@ -96,7 +96,7 @@ const { data: post } = await useFetch(() => `/api/posts/${id.value}`)
 
 :video-accordion{title="Видео Александра Лихтера: как не ошибаться с useFetch" videoId="njsGVmcWviY"}
 
-:read-more{to="/docs/3.x/getting-started/data-fetching"}
+:read-more{to="/docs/getting-started/data-fetching"}
 
 ### Реактивные опции запроса
 
@@ -183,7 +183,7 @@ type AsyncDataRequestStatus = 'idle' | 'pending' | 'success' | 'error'
 
 - `URL` (`string | Request | Ref<string | Request> | () => string | Request`): URL или объект `Request`. Может быть строкой, `Request`, ref Vue или функцией; поддерживается реактивность.
 
-- `options` (object): настройки запроса. Расширяет [unjs/ofetch](https://github.com/unjs/ofetch) и [`AsyncDataOptions`](/docs/3.x/api/composables/use-async-data#parameters). Любая опция может быть константой, `ref` или `computed`.
+- `options` (object): настройки запроса. Расширяет [unjs/ofetch](https://github.com/unjs/ofetch) и [`AsyncDataOptions`](/docs/api/composables/use-async-data#parameters). Любая опция может быть константой, `ref` или `computed`.
 
 | Опция | Тип | По умолчанию | Описание |
 | ---| --- | --- | --- |
@@ -206,7 +206,7 @@ type AsyncDataRequestStatus = 'idle' | 'pending' | 'success' | 'error'
 | `watch` | `MultiWatchSources \| false` | - | Реактивные источники для автообновления; `false` отключает. |
 | `deep` | `boolean` | `false` | Глубокий `ref`; при `false` — поверхностный (`shallow`), быстрее, если глубокая реактивность не нужна. |
 | `dedupe` | `'cancel' \| 'defer'` | `'cancel'` | Не дублировать запросы с одним ключом. |
-| `$fetch` | `typeof globalThis.$fetch` | - | Своя реализация `$fetch`. |
+| `$fetch` | `typeof globalThis.$fetch` | - | Своя реализация `$fetch`. См. [пользовательский useFetch в Nuxt](/docs/guide/recipes/custom-usefetch) |
 
 ::note
 Любую опцию можно задать через `computed` или `ref` — при изменении выполнится новый запрос.
@@ -246,6 +246,6 @@ const getDefaultCachedData = (key, nuxtApp, ctx) => nuxtApp.isHydrating
 
 ### Примеры
 
-:link-example{to="/docs/3.x/examples/advanced/use-custom-fetch-composable"}
+:link-example{to="/docs/examples/advanced/use-custom-fetch-composable"}
 
-:link-example{to="/docs/3.x/examples/features/data-fetching"}
+:link-example{to="/docs/examples/features/data-fetching"}

@@ -10,7 +10,7 @@ links:
 
 <!--generate-cmd-->
 ```bash [Terminal]
-npx nuxt generate [ROOTDIR] [--cwd=<directory>] [--logLevel=<silent|info|verbose>] [--preset] [--dotenv] [--envName]
+npx nuxt generate [ROOTDIR] [--cwd=<directory>] [--logLevel=<silent|info|verbose>] [--preset] [--dotenv] [--envName] [-e, --extends=<layer-name>]
 ```
 <!--/generate-cmd-->
 
@@ -34,8 +34,9 @@ npx nuxt generate [ROOTDIR] [--cwd=<directory>] [--logLevel=<silent|info|verbose
 `--preset` |  | Пресет сервера Nitro
 `--dotenv` |  | Путь к файлу `.env` для загрузки, относительно корня проекта
 `--envName` |  | Окружение для разрешения переопределений конфигурации (для сборки по умолчанию `production`, для dev-сервера — `development`)
+`-e, --extends=<layer-name>` |  | Расширение от слоя Nuxt
 <!--/generate-opts-->
 
-::read-more{to="/docs/3.x/getting-started/deployment#static-hosting"}
+::read-more{to="/docs/getting-started/deployment#static-hosting"}
 Подробнее о предрендеринге и статическом хостинге.
 ::

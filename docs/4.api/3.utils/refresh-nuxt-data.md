@@ -8,7 +8,7 @@ links:
     size: xs
 ---
 
-`refreshNuxtData` повторно запрашивает все или указанные экземпляры `asyncData`, в том числе созданные через [`useAsyncData`](/docs/3.x/api/composables/use-async-data), [`useLazyAsyncData`](/docs/3.x/api/composables/use-lazy-async-data), [`useFetch`](/docs/3.x/api/composables/use-fetch) и [`useLazyFetch`](/docs/3.x/api/composables/use-lazy-fetch).
+`refreshNuxtData` повторно запрашивает все или указанные экземпляры `asyncData`, в том числе созданные через [`useAsyncData`](/docs/api/composables/use-async-data), [`useLazyAsyncData`](/docs/api/composables/use-lazy-async-data), [`useFetch`](/docs/api/composables/use-fetch) и [`useLazyFetch`](/docs/api/composables/use-lazy-fetch).
 
 ::note
 Если компонент кэшируется `<KeepAlive>` и переходит в неактивное состояние, `asyncData` внутри него всё равно будет перезапрашиваться, пока компонент не размонтирован.
@@ -24,7 +24,7 @@ declare function refreshNuxtData (
 
 ## Параметры
 
-* `keys`: одна строка или массив строк — ключи данных для обновления. Параметр **необязательный**. Если ключи не указаны, заново запрашиваются все данные из [`useAsyncData`](/docs/3.x/api/composables/use-async-data) и [`useFetch`](/docs/3.x/api/composables/use-fetch).
+* `keys`: одна строка или массив строк — ключи данных для обновления. Параметр **необязательный**. Если ключи не указаны, заново запрашиваются все данные из [`useAsyncData`](/docs/api/composables/use-async-data) и [`useFetch`](/docs/api/composables/use-fetch).
 
 ## Возвращаемое значение
 
@@ -95,4 +95,4 @@ async function refresh () {
 Если у вас есть доступ к экземпляру `asyncData`, предпочтительнее вызывать его методы `refresh` или `execute` для повторной загрузки данных.
 ::
 
-:read-more{to="/docs/3.x/getting-started/data-fetching"}
+:read-more{to="/docs/getting-started/data-fetching"}

@@ -49,7 +49,7 @@ router.resolve({ name: 'home' })
 ```
 
 ::note
-`router.addRoute()` дополняет конфигурацию маршрутов и удобен в [плагинах Nuxt](/docs/3.x/directory-structure/plugins). `router.push()` сразу запускает навигацию — его чаще используют в страницах, компонентах и композаблах.
+`router.addRoute()` дополняет конфигурацию маршрутов и удобен в [плагинах Nuxt](/docs/directory-structure/plugins). `router.push()` сразу запускает навигацию — его чаще используют в страницах, компонентах и композаблах.
 ::
 
 ## Интерфейс History браузера
@@ -57,8 +57,8 @@ router.resolve({ name: 'home' })
 - [`back()`](https://router.vuejs.org/api/interfaces/Router.html#back): шаг назад по истории, аналог `router.go(-1)`.
 - [`forward()`](https://router.vuejs.org/api/interfaces/Router.html#forward): шаг вперёд, аналог `router.go(1)`.
 - [`go()`](https://router.vuejs.org/api/interfaces/Router.html#go): произвольный сдвиг по истории.
-- [`push()`](https://router.vuejs.org/api/interfaces/Router.html#push): переход с новой записью в истории. **Предпочтительнее [`navigateTo`](/docs/3.x/api/utils/navigate-to).**
-- [`replace()`](https://router.vuejs.org/api/interfaces/Router.html#replace): переход с заменой текущей записи. **Предпочтительнее [`navigateTo`](/docs/3.x/api/utils/navigate-to).**
+- [`push()`](https://router.vuejs.org/api/interfaces/Router.html#push): переход с новой записью в истории. **Предпочтительнее [`navigateTo`](/docs/api/utils/navigate-to).**
+- [`replace()`](https://router.vuejs.org/api/interfaces/Router.html#replace): переход с заменой текущей записи. **Предпочтительнее [`navigateTo`](/docs/api/utils/navigate-to).**
 
 ```ts [Пример]
 const router = useRouter()
@@ -80,7 +80,7 @@ router.replace({ hash: '#bio' })
 
 В Nuxt проще опираться на **middleware маршрутов** — отдельный механизм защиты маршрутов, удобнее в повседневной разработке.
 
-:read-more{to="/docs/3.x/directory-structure/middleware"}
+:read-more{to="/docs/directory-structure/middleware"}
 
 ## Промисы и ошибки
 
@@ -91,4 +91,4 @@ router.replace({ hash: '#bio' })
 
 ## Универсальный роутер без `pages/`
 
-Без каталога `pages/` [`useRouter`](/docs/3.x/api/composables/use-router) возвращает универсальный экземпляр с похожим API; не все методы ведут себя так же, как в полноценном `vue-router`.
+Без каталога `pages/` [`useRouter`](/docs/api/composables/use-router) возвращает универсальный экземпляр с похожим API; не все методы ведут себя так же, как в полноценном `vue-router`.

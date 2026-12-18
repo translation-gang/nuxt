@@ -19,7 +19,7 @@ links:
 ::
 
 ::tip
-Композабл [`useFetch`](/docs/3.x/api/composables/use-fetch) внутри использует `useRequestFetch`, чтобы автоматически передавать контекст и заголовки запроса.
+Композабл [`useFetch`](/docs/api/composables/use-fetch) внутри использует `useRequestFetch`, чтобы автоматически передавать контекст и заголовки запроса.
 ::
 
 ::code-group
@@ -33,7 +33,7 @@ const { data: forwarded } = await useAsyncData(() => requestFetch('/api/cookies'
 
 // Здесь заголовки не пересылаются
 // Результат: { cookies: {} }
-const { data: notForwarded } = await useAsyncData(() => $fetch('/api/cookies'))
+const { data: notForwarded } = await useAsyncData((_nuxtApp, { signal }) => $fetch('/api/cookies', { signal }))
 </script>
 ```
 
@@ -48,5 +48,5 @@ export default defineEventHandler((event) => {
 ::
 
 ::tip
-В браузере при клиентской навигации `useRequestFetch` ведёт себя так же, как обычный [`$fetch`](/docs/3.x/api/utils/dollarfetch).
+В браузере при клиентской навигации `useRequestFetch` ведёт себя так же, как обычный [`$fetch`](/docs/api/utils/dollarfetch).
 ::

@@ -8,7 +8,7 @@ links:
     size: xs
 ---
 
-В [контексте Nuxt](/docs/3.x/guide/going-further/nuxt-app#the-nuxt-context) композабл `useRequestEvent` даёт доступ к входящему запросу.
+В [контексте Nuxt](/docs/guide/going-further/nuxt-app#the-nuxt-context) композабл `useRequestEvent` даёт доступ к входящему запросу.
 
 ```ts
 // Базовое событие запроса

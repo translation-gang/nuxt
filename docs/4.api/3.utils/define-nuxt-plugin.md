@@ -16,7 +16,7 @@ export default defineNuxtPlugin((nuxtApp) => {
 })
 ```
 
-:read-more{to="/docs/3.x/directory-structure/plugins#creating-plugins"}
+:read-more{to="/docs/directory-structure/plugins#creating-plugins"}
 
 ## Тип
 
@@ -44,7 +44,7 @@ declare function defineNuxtPlugin<T extends Record<string, unknown>> (
 ## Параметры
 
 **plugin**: плагин задаётся двумя способами:
-1. **Плагин-функция**: функция, получающая экземпляр [`NuxtApp`](/docs/3.x/guide/going-further/internals#the-nuxtapp-interface); может вернуть промис с объектом и полем [`provide`](/docs/3.x/directory-structure/plugins#providing-helpers), чтобы передать во [`NuxtApp`](/docs/3.x/guide/going-further/internals#the-nuxtapp-interface) вспомогательные функции или другие значения.
+1. **Плагин-функция**: функция, получающая экземпляр [`NuxtApp`](/docs/guide/going-further/internals#the-nuxtapp-interface); может вернуть промис с объектом и полем [`provide`](/docs/directory-structure/plugins#providing-helpers), чтобы передать во [`NuxtApp`](/docs/guide/going-further/internals#the-nuxtapp-interface) вспомогательные функции или другие значения.
 2. **Объектный плагин**: объект с полями для настройки плагина: `name`, `enforce`, `dependsOn`, `order`, `parallel`, `setup`, `hooks`, `env` и др.
 
 | Свойство           | Тип                                                                 | Обязательно | Описание                                                                                                     |

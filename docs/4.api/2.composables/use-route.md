@@ -18,7 +18,7 @@ links:
 
 ## Пример
 
-Ниже к API обращаются через [`useFetch`](/docs/3.x/api/composables/use-fetch), а динамический параметр страницы `slug` подставляется в URL.
+Ниже к API обращаются через [`useFetch`](/docs/api/composables/use-fetch), а динамический параметр страницы `slug` подставляется в URL.
 
 ```html [~/pages/[slug\\].vue]
 <script setup lang="ts">
@@ -54,6 +54,7 @@ const { data: mountain } = await useFetch(`/api/mountains/${route.params.slug}`)
 ### Рассинхронизация маршрута
 
 Используйте `useRoute()` из Nuxt, а не импорт из `vue-router`, иначе при навигации возможны рассинхроны.
+Импорт `useRoute` напрямую из `vue-router` обходит реализацию Nuxt.
 
 ```ts twoslash
 // ❌ не импортируйте `useRoute` из `vue-router`
@@ -71,7 +72,7 @@ import { useRoute } from '#app'
 То же относится к любым композаблам, которые внутри используют `useRoute()`.
 ::
 
-::read-more{to="/docs/3.x/directory-structure/middleware"}
+::read-more{to="/docs/directory-structure/middleware"}
 Подробнее о доступе к маршруту в разделе про middleware.
 ::
 

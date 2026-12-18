@@ -12,7 +12,7 @@ links:
 
 Режим предварительного просмотра позволяет увидеть, как ваши изменения будут отображаться на живом сайте, не раскрывая их пользователям.
 
-Вы можете использовать встроенный композабл `usePreviewMode` для доступа и управления состоянием предварительного просмотра в Nuxt. Если композабл обнаружит режим предварительного просмотра, он автоматически принудительно выполнит все обновления, нужные [`useAsyncData`](/docs/3.x/api/composables/use-async-data) и [`useFetch`](/docs/3.x/api/composables/use-fetch), чтобы отрисовать содержимое предпросмотра.
+Вы можете использовать встроенный композабл `usePreviewMode` для доступа и управления состоянием предварительного просмотра в Nuxt. Если композабл обнаружит режим предварительного просмотра, он автоматически принудительно выполнит все обновления, нужные [`useAsyncData`](/docs/api/composables/use-async-data) и [`useFetch`](/docs/api/composables/use-fetch), чтобы отрисовать содержимое предпросмотра.
 
 ```ts
 const { enabled, state } = usePreviewMode()
@@ -37,7 +37,7 @@ export function useMyPreviewMode () {
 
 ### Изменение состояния по умолчанию
 
-`usePreviewMode` попытается сохранить значение параметра `token` из URL-адреса в state. Вы можете изменить это состояние, и оно будет доступно для всех вызовов [`usePreviewMode`](/docs/3.x/api/composables/use-preview-mode).
+`usePreviewMode` попытается сохранить значение параметра `token` из URL-адреса в state. Вы можете изменить это состояние, и оно будет доступно для всех вызовов [`usePreviewMode`](/docs/api/composables/use-preview-mode).
 
 ```ts
 const data1 = ref('data1')
@@ -111,5 +111,5 @@ npx nuxt preview
 Затем откройте нужную страницу с параметром `preview`, например `http://localhost:3000/?preview=true`.
 
 ::note
-`usePreviewMode` следует тестировать локально с помощью `nuxt generate`, затем `nuxt preview`, а не `nuxt dev`. ([Команда preview](/docs/3.x/api/commands/preview) не имеет отношения к режиму предварительного просмотра).
+`usePreviewMode` следует тестировать локально с помощью `nuxt generate`, затем `nuxt preview`, а не `nuxt dev`. ([Команда preview](/docs/api/commands/preview) не имеет отношения к режиму предварительного просмотра).
 ::

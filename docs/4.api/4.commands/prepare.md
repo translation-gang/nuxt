@@ -10,11 +10,11 @@ links:
 
 <!--prepare-cmd-->
 ```bash [Terminal]
-npx nuxt prepare [ROOTDIR] [--dotenv] [--cwd=<directory>] [--logLevel=<silent|info|verbose>] [--envName]
+npx nuxt prepare [ROOTDIR] [--dotenv] [--cwd=<directory>] [--logLevel=<silent|info|verbose>] [--envName] [-e, --extends=<layer-name>]
 ```
 <!--/prepare-cmd-->
 
-Команда `prepare` создаёт каталог [`.nuxt`](/docs/3.x/directory-structure/nuxt) и генерирует типы. Полезна в CI или как скрипт `postinstall` в [`package.json`](/docs/3.x/directory-structure/package).
+Команда `prepare` создаёт каталог [`.nuxt`](/docs/directory-structure/nuxt) и генерирует типы. Полезна в CI или как скрипт `postinstall` в [`package.json`](/docs/directory-structure/package).
 
 ## Аргументы
 
@@ -33,8 +33,9 @@ npx nuxt prepare [ROOTDIR] [--dotenv] [--cwd=<directory>] [--logLevel=<silent|in
 `--cwd=<directory>` |  | Рабочая директория; переопределяет ROOTDIR (по умолчанию: `.`)
 `--logLevel=<silent\|info\|verbose>` |  | Уровень логирования при сборке
 `--envName` |  | Окружение для разрешения переопределений конфигурации (для сборки по умолчанию `production`, для dev-сервера — `development`)
+`-e, --extends=<layer-name>` |  | Расширение от слоя Nuxt
 <!--/prepare-opts-->
 
 ::note
-Без каталога `.nuxt` автодополнение типов и часть проверок в IDE могут не работать — после клонирования репозитория обычно достаточно `pnpm install` (если в `postinstall` уже вызывается `nuxt prepare`) или однократно выполнить `nuxt prepare`.
+Эта команда устанавливает для `process.env.NODE_ENV` значение `production`.
 ::

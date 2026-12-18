@@ -22,7 +22,7 @@ export default defineEventHandler((event) => {
 })
 ```
 
-:read-more{to="/docs/3.x/guide/going-further/runtime-config"}
+:read-more{to="/docs/guide/going-further/runtime-config"}
 
 ## Определение runtime-конфигурации
 
@@ -48,7 +48,7 @@ export default defineNuxtConfig({
 Секреты и значения, доступные только на сервере, объявляйте на верхнем уровне `runtimeConfig`. То, что должно быть доступно и в браузере, — внутри `runtimeConfig.public`.
 ::
 
-:read-more{to="/docs/3.x/guide/going-further/runtime-config"}
+:read-more{to="/docs/guide/going-further/runtime-config"}
 
 ## Чтение runtime-конфигурации
 
@@ -74,7 +74,7 @@ export default defineEventHandler(async (event) => {
 
 Значения `runtimeConfig` можно переопределять переменными окружения с префиксом `NUXT_`.
 
-:read-more{to="/docs/3.x/guide/going-further/runtime-config"}
+:read-more{to="/docs/guide/going-further/runtime-config"}
 
 ### Файл `.env`
 
@@ -93,7 +93,7 @@ NUXT_API_SECRET = "123"
 В **продакшене** на сервере используйте переменные окружения платформы; файл `.env` обычно не подключается.
 ::
 
-:read-more{to="/docs/3.x/directory-structure/env"}
+:read-more{to="/docs/directory-structure/env"}
 
 ## Пространство имён `app`
 
@@ -129,4 +129,4 @@ export default defineEventHandler((event) => {
 })
 ```
 
-:read-more{to="/docs/3.x/guide/going-further/runtime-config"}
+:read-more{to="/docs/guide/going-further/runtime-config"}

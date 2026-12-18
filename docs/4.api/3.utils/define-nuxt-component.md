@@ -16,7 +16,7 @@ links:
 Использование `<script setup lang="ts">` является рекомендуемым способом объявления компонентов Vue в Nuxt.
 ::
 
-:read-more{to="/docs/3.x/getting-started/data-fetching"}
+:read-more{to="/docs/getting-started/data-fetching"}
 
 ## `asyncData()`
 

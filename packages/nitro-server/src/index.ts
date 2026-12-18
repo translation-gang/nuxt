@@ -16,8 +16,7 @@ import type { Nitro, NitroConfig, NitroRouteRules } from 'nitropack/types'
 import { addPlugin, addTemplate, addVitePlugin, createIsIgnored, findPath, getDirectory, getLayerDirectories, logger, resolveAlias, resolveIgnorePatterns, resolveNuxtModule } from '@nuxt/kit'
 import escapeRE from 'escape-string-regexp'
 import { defu } from 'defu'
-import { defineEventHandler, dynamicEventHandler, getRequestHeader, handleCors, setHeader, setResponseStatus } from 'h3'
-import type { H3Event } from 'h3'
+import { defineEventHandler, dynamicEventHandler, handleCors, setHeader, setResponseStatus } from 'h3'
 import { isWindows } from 'std-env'
 import { ImpoundPlugin } from 'impound'
 import { resolveModulePath } from 'exsolve'
@@ -26,9 +25,12 @@ import './augments.ts'
 
 import nitroBuilder from '../package.json' with { type: 'json' }
 import { distDir, getLayerNodeModulesExcludePattern, toArray } from './utils.ts'
+import { LOOPBACK_HOSTS, isLocalDevRequest, isLoopbackPeer } from './dev-request.ts'
 import { template as defaultSpaLoadingTemplate } from '../../ui-templates/dist/templates/spa-loading-icon.ts'
 // TODO: figure out a good way to share this
 import { createImportProtectionPatterns } from '../../nuxt/src/core/plugins/import-protection.ts'
+import { normalizeRouteRulePath } from '../../nuxt/src/core/utils/route-rules.ts'
+import { decodeRoutePath } from '../../nuxt/src/core/utils/index.ts'
 import { nitroSchemaTemplate } from './templates.ts'
 
 const logLevelMapReverse = {
@@ -348,13 +350,33 @@ export async function bundle (nuxt: Nuxt & { _nitro?: Nitro }): Promise<void> {
 
   const validManifestKeys = ['prerender', 'redirect', 'appMiddleware', 'appLayout', 'cache', 'isr', 'swr', 'ssr']
 
-  function getRouteRulesRouter () {
+  // rou3 matches keys case-sensitively, but vue-router matches routes case-insensitively
+  // unless `sensitive`, so an insensitive-routing rule keyed `/Admin` would never match a
+  // folded lookup and silently lose its protections. `sensitive` can also come from
+  // `app/router.options.ts` (runtime-only), so emit both a decoded and a decoded+folded
+  // matcher and pick at runtime.
+  const caseSensitiveRouteRules = !!nuxt.options.router.options.sensitive
+
+  // Both matchers are compiled on every build, so collisions are reported once rather
+  // than once per compilation pass.
+  const warnedKeyCollisions = new Set<string>()
+
+  function getRouteRulesRouter (fold: boolean) {
     const routeRulesRouter = createRou3Router<NitroRouteRules>()
     if (nuxt._nitro) {
+      const normalizedKeys = new Map<string, string>()
       for (const [route, rules] of Object.entries(nuxt._nitro.options.routeRules)) {
         if (route === '/__nuxt_error') { continue }
         if (validManifestKeys.every(key => !(key in rules))) { continue }
-        addRoute(routeRulesRouter, undefined, route, rules)
+        const key = normalizeRouteRulePath(route, fold)
+        const existing = normalizedKeys.get(key)
+        // Only the matcher that will actually be used at runtime should report collisions.
+        if (existing !== undefined && existing !== route && fold !== caseSensitiveRouteRules && !warnedKeyCollisions.has(key)) {
+          warnedKeyCollisions.add(key)
+          logger.warn(`Route rules for \`${existing}\` and \`${route}\` resolve to the same path; \`${route}\` takes precedence. Disambiguate the keys${fold ? ' or set `router.options.sensitive: true`' : ''}.`)
+        }
+        normalizedKeys.set(key, route)
+        addRoute(routeRulesRouter, undefined, key, rules)
       }
     }
     return routeRulesRouter
@@ -368,7 +390,7 @@ export async function bundle (nuxt: Nuxt & { _nitro?: Nitro }): Promise<void> {
       if (cachedMatchers[key]) {
         return cachedMatchers[key]
       }
-      const matcher = compileRouterToString(getRouteRulesRouter(), '', {
+      const compile = (fold: boolean) => compileRouterToString(getRouteRulesRouter(fold), '', {
         matchAll: true,
         serialize (routeRules) {
           return `{${Object.entries(routeRules)
@@ -399,11 +421,27 @@ export async function bundle (nuxt: Nuxt & { _nitro?: Nitro }): Promise<void> {
           }}`
         },
       })
-      return cachedMatchers[key] = `
-      import { defu } from 'defu'
-      const matcher = ${matcher}
-      export default (path) => defu({}, ...matcher('', typeof path === 'string' ? path.toLowerCase() : path).map(r => r.data).reverse())
-      `
+      const sensitiveMatcher = compile(false)
+      const foldedMatcher = compile(true)
+      return cachedMatchers[key] = [
+        `import { defu } from 'defu'`,
+        `import routerOptions from '#build/router.options.mjs'`,
+        `const sensitiveMatcher = ${sensitiveMatcher}`,
+        foldedMatcher === sensitiveMatcher ? `const foldedMatcher = sensitiveMatcher` : `const foldedMatcher = ${foldedMatcher}`,
+        // `decodeRoutePath` has no free variables, so it can be inlined by source to keep
+        // the runtime lookup and the build-time key normalisation from drifting apart.
+        `const decodeRoutePath = ${decodeRoutePath.toString()}`,
+        // Decoding must precede case folding, or a percent-encoded non-ASCII character
+        // would never fold.
+        `const normalizePath = (path, fold) => {`,
+        `  if (typeof path !== 'string') { return path }`,
+        `  const decoded = decodeRoutePath(path)`,
+        `  return fold ? decoded.toLowerCase() : decoded`,
+        `}`,
+        `export default (path) => routerOptions.sensitive`,
+        `  ? defu({}, ...sensitiveMatcher('', normalizePath(path, false)).map(r => r.data).reverse())`,
+        `  : defu({}, ...foldedMatcher('', normalizePath(path, true)).map(r => r.data).reverse())`,
+      ].join('\n')
     },
   })
 
@@ -500,13 +538,13 @@ export async function bundle (nuxt: Nuxt & { _nitro?: Nitro }): Promise<void> {
       nitro.hooks.hook('rollup:before', async (nitro) => {
         // Add pages prerendered but not covered by route rules
         const prerenderedRoutes = new Set<string>()
-        const routeRulesMatcher = getRouteRulesRouter()
+        const routeRulesMatcher = getRouteRulesRouter(!caseSensitiveRouteRules)
         if (nitro._prerenderedRoutes?.length) {
           const payloadSuffix = nuxt.options.experimental.renderJsonPayloads ? '/_payload.json' : '/_payload.js'
           for (const route of nitro._prerenderedRoutes) {
             if (!route.error && route.route.endsWith(payloadSuffix)) {
               const url = route.route.slice(0, -payloadSuffix.length) || '/'
-              const rules = defu({}, ...findAllRoutes(routeRulesMatcher, undefined, url).reverse()) as Record<string, any>
+              const rules = defu({}, ...findAllRoutes(routeRulesMatcher, undefined, normalizeRouteRulePath(url, !caseSensitiveRouteRules)).reverse()) as Record<string, any>
               if (!rules.prerender) {
                 prerenderedRoutes.add(url)
               }
@@ -806,7 +844,10 @@ export async function bundle (nuxt: Nuxt & { _nitro?: Nitro }): Promise<void> {
     nitro.options.devHandlers.push({
       route: '/.well-known/appspecific/com.chrome.devtools.json',
       handler: defineEventHandler((event) => {
-        if (!isLocalDevRequest(event, getDevHandlerAllowedHosts(nuxt))) {
+        // The response discloses the absolute project root and a stable workspace UUID, so
+        // require a genuine loopback peer: `isLocalDevRequest` alone is forgeable by a
+        // non-browser LAN client sending `Host: localhost`.
+        if (!isLoopbackPeer(event) || !isLocalDevRequest(event, getDevHandlerAllowedHosts(nuxt))) {
           setResponseStatus(event, 403)
           return 'Forbidden'
         }
@@ -943,8 +984,6 @@ async function spaLoadingTemplatePath (nuxt: Nuxt) {
   return await findPath(possiblePaths) ?? resolve(nuxt.options.srcDir, nuxt.options.dir?.app || 'app', 'spa-loading-template.html')
 }
 
-const LOOPBACK_HOSTS: ReadonlySet<string> = new Set(['localhost', '127.0.0.1', '[::1]', '::1'])
-
 function getDevHandlerAllowedHosts (nuxt: Nuxt): ReadonlySet<string> | true {
   const allowedHosts = nuxt.options.vite?.server?.allowedHosts
   if (allowedHosts === true) {
@@ -959,32 +998,6 @@ function getDevHandlerAllowedHosts (nuxt: Nuxt): ReadonlySet<string> | true {
     }
   }
   return hosts
-}
-
-function isLocalDevRequest (event: H3Event, allowedHosts: ReadonlySet<string> | true): boolean {
-  const hostHeader = getRequestHeader(event, 'host')
-  if (allowedHosts !== true) {
-    const host = hostHeader?.split(':')[0]
-    if (!host || !allowedHosts.has(host)) {
-      return false
-    }
-  }
-
-  const site = getRequestHeader(event, 'sec-fetch-site')
-  if (site !== undefined) {
-    return site === 'same-origin' || site === 'none'
-  }
-
-  const initiator = getRequestHeader(event, 'origin') || getRequestHeader(event, 'referer')
-  if (!initiator) {
-    return true
-  }
-
-  try {
-    return new URL(initiator).host === hostHeader
-  } catch {
-    return false
-  }
 }
 
 async function spaLoadingTemplate (nuxt: Nuxt) {

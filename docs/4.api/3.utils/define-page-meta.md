@@ -8,7 +8,7 @@ links:
     size: xs
 ---
 
-`definePageMeta` — это макрос компилятора, который вы можете использовать для установки метаданных для компонентов **страниц** в каталоге [`pages/`](/docs/3.x/directory-structure/pages) (если [не задано иное](/docs/3.x/api/nuxt-config#pages)). Так вы задаёте свои метаданные для каждого статического или динамического маршрута приложения Nuxt.
+`definePageMeta` — это макрос компилятора, который вы можете использовать для установки метаданных для компонентов **страниц** в каталоге [`pages/`](/docs/directory-structure/pages) (если [не задано иное](/docs/api/nuxt-config#pages)). Так вы задаёте свои метаданные для каждого статического или динамического маршрута приложения Nuxt.
 
 ```vue [pages/some-page.vue]
 <script setup lang="ts">
@@ -18,7 +18,7 @@ definePageMeta({
 </script>
 ```
 
-:read-more{to="/docs/3.x/directory-structure/pages#page-metadata"}
+:read-more{to="/docs/directory-structure/pages#page-metadata"}
 
 ## Тип
 
@@ -57,13 +57,13 @@ interface PageMeta {
 
   - **тип**: `string`
 
-    Имя маршрута этой страницы. По умолчанию оно выводится из пути внутри каталога [`pages/`](/docs/3.x/directory-structure/pages).
+    Имя маршрута этой страницы. По умолчанию оно выводится из пути внутри каталога [`pages/`](/docs/directory-structure/pages).
 
   **`path`**
 
   - **тип**: `string`
 
-    Можно задать [пользовательское регулярное выражение](/docs/3.x/api/utils/define-page-meta#using-a-custom-regular-expression), если шаблон сложнее, чем имя файла.
+    Можно задать [пользовательское регулярное выражение](/docs/api/utils/define-page-meta#using-a-custom-regular-expression), если шаблон сложнее, чем имя файла.
 
   **`props`**
 
@@ -81,7 +81,7 @@ interface PageMeta {
 
   - **тип**: `string[]`
 
-    Группы маршрутов страницы по структуре папок. Заполняется автоматически для страниц внутри [групп маршрутов](/docs/3.x/guide/directory-structure/app/pages#route-groups).
+    Группы маршрутов страницы по структуре папок. Заполняется автоматически для страниц внутри [групп маршрутов](/docs/guide/directory-structure/app/pages#route-groups).
 
   **`keepalive`**
 
@@ -111,7 +111,7 @@ interface PageMeta {
 
   - **тип**: `MiddlewareKey` | [`NavigationGuard`](https://router.vuejs.org/api/interfaces/navigationguard) | `Array<MiddlewareKey | NavigationGuard>`
 
-    Анонимный или именованный middleware внутри `definePageMeta`. Подробнее — [middleware маршрутов](/docs/3.x/directory-structure/middleware).
+    Анонимный или именованный middleware внутри `definePageMeta`. Подробнее — [middleware маршрутов](/docs/directory-structure/middleware).
 
   **`pageTransition`**
 
@@ -123,7 +123,7 @@ interface PageMeta {
 
   - **тип**: `boolean | 'always'`
 
-    **Экспериментально, только если [включено в nuxt.config](/docs/3.x/getting-started/transitions#view-transitions-api-experimental)**</br>
+    **Экспериментально, только если [включено в nuxt.config](/docs/getting-started/transitions#view-transitions-api-experimental)**</br>
     Включить или выключить View Transitions для страницы.
     При `true` Nuxt не применит переход, если у пользователя `prefers-reduced-motion: reduce` (рекомендуется). При `always` переход применяется всегда.
 
@@ -143,13 +143,13 @@ interface PageMeta {
 
   - **тип**: `boolean | (to: RouteLocationNormalizedLoaded, from: RouteLocationNormalizedLoaded) => boolean`
 
-    Включить или отключить прокрутку вверх перед рендером страницы. Навигация не зависит от рендера, поэтому прокрутка срабатывает даже без перерисовки (например, при фиксированном [`key`](/docs/3.x/api/utils/define-page-meta#key)). Чтобы отключить её в таких случаях, задайте `scrollToTop: false`. Своё поведение прокрутки настройте в `~/app/router.options.ts` — см. [кастомную маршрутизацию](/docs/3.x/guide/recipes/custom-routing#using-routeroptions).
+    Включить или отключить прокрутку вверх перед рендером страницы. Навигация не зависит от рендера, поэтому прокрутка срабатывает даже без перерисовки (например, при фиксированном [`key`](/docs/api/utils/define-page-meta#key)). Чтобы отключить её в таких случаях, задайте `scrollToTop: false`. Своё поведение прокрутки настройте в `~/app/router.options.ts` — см. [кастомную маршрутизацию](/docs/guide/recipes/custom-routing#using-approuteroptions).
 
   **`[key: string]`**
 
   - **тип**: `any`
 
-    Произвольные **пользовательские** метаданные; типобезопасно — через [расширение типа `meta`](/docs/3.x/directory-structure/pages/#typing-custom-metadata).
+    Произвольные **пользовательские** метаданные; типобезопасно — через [расширение типа `meta`](/docs/directory-structure/pages/#typing-custom-metadata).
 
 ## Примеры
 
@@ -226,7 +226,7 @@ definePageMeta({
 
 ### Определение лейаута
 
-Имя лейаута совпадает с именем файла в [`layouts/`](/docs/3.x/directory-structure/layouts) (по умолчанию). `layout: false` отключает лейаут:
+Имя лейаута совпадает с именем файла в [`layouts/`](/docs/directory-structure/layouts) (по умолчанию). `layout: false` отключает лейаут:
 
 ```vue [pages/some-page.vue]
 <script setup lang="ts">

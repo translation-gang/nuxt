@@ -35,8 +35,8 @@ const loggedIn = computed(() => !!tokenCookie.value)
 </script>
 ```
 
-::note{to="/docs/3.x/guide/going-further/experimental-features#cookiestore"}
-Вы можете включить экспериментальную опцию `cookieStore`, чтобы автоматически обновлять значение `useCookie` при изменении cookie в браузере.
+::note{to="/docs/guide/going-further/experimental-features#cookiestore"}
+Начиная с [Nuxt v3.12.0](https://github.com/nuxt/nuxt/releases/tag/v3.12.0), экспериментальная опция `cookieStore` включена по умолчанию. Она автоматически обновляет значение `useCookie` при изменении cookie в браузере.
 ::
 
 ## Тип

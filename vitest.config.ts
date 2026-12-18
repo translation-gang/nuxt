@@ -16,6 +16,14 @@ const commonSettings: NuxtConfig = {
     '/pre/test': { redirect: '/' },
     '/pre/spa/**': { prerender: true, ssr: false },
     '/pre/**': { prerender: true },
+    // Decoded keys must match the percent-encoded path generated for a unicode page,
+    // including when a catch-all rule sets the same key, and when folding an
+    // encoded non-ASCII character is required to match.
+    '/测试': { redirect: '/unicode-target' },
+    '/unicode/**': { ssr: true },
+    '/unicode/测试': { ssr: false },
+    '/cafÉ': { redirect: '/accented-target' },
+    [`/pre-encoded/${encodeURIComponent('测试')}`]: { redirect: '/pre-encoded-target' },
   },
   experimental: {
     appManifest: process.env.TEST_MANIFEST !== 'manifest-off',
@@ -166,7 +174,7 @@ export default defineConfig({
         test: {
           name: project,
           dir: './test/nuxt',
-          exclude: [...defaultExclude, '**/universal/**'],
+          exclude: [...defaultExclude, '**/universal/**', '**/routerules-case/**'],
           environment: 'nuxt',
           setupFiles: ['./test/setup-runtime.ts'],
           env: {
@@ -179,6 +187,29 @@ export default defineConfig({
           },
         },
       }))),
+      await defineVitestProject({
+        define: {
+          'import.meta.dev': 'globalThis.__TEST_DEV__',
+        },
+        test: {
+          name: 'nuxt-routerules-case',
+          dir: './test/nuxt/routerules-case',
+          environment: 'nuxt',
+          setupFiles: ['./test/setup-runtime.ts'],
+          environmentOptions: {
+            nuxt: {
+              // Case-insensitive routing (3.x default) must still match mixed-case rule keys.
+              overrides: defu({
+                router: { options: { sensitive: false } },
+                routeRules: {
+                  '/Secret/Docs/**': { ssr: false },
+                  '/Legacy/Home': { redirect: '/target' },
+                },
+              } satisfies NuxtConfig, commonSettings),
+            },
+          },
+        },
+      }),
     ],
   },
 })

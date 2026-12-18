@@ -17,7 +17,7 @@ const cookie = useCookie(name, options)
 ```
 
 ::note
-`useCookie` работает только внутри [Nuxt-контекста](/docs/3.x/guide/going-further/nuxt-app#the-nuxt-context).
+`useCookie` работает только внутри [Nuxt-контекста](/docs/guide/going-further/nuxt-app#the-nuxt-context).
 ::
 
 ::tip
@@ -59,16 +59,16 @@ export function useCookie<T = string | null | undefined> (
 | `decode` | `(value: string) => T` | `decodeURIComponent` + [destr](https://github.com/unjs/destr). | Пользовательская функция декодирования значения cookie. Значение cookie ограничено набором символов (простая строка); функция превращает ранее закодированное значение в строку JavaScript или другой объект. <br/> **Примечание:** при ошибке в функции вернётся исходное не декодированное значение. |
 | `encode` | `(value: T) => string` | `JSON.stringify` + `encodeURIComponent` | Пользовательская функция кодирования значения cookie для строки, пригодной для значения cookie. |
 | `default` | `() => T \| Ref<T>` | `undefined` | Фабрика значения по умолчанию, если cookie нет. Может возвращать `Ref`. |
-| `watch` | `boolean \| 'shallow'` | `true`  | Следить за изменениями и обновлять cookie: `true` — глубокое наблюдение, `'shallow'` — только верхний уровень, `false` — отключить. <br/> **Примечание:** при изменении cookie снаружи обновите значения `useCookie` вручную через [`refreshCookie`](/docs/3.x/api/utils/refresh-cookie). |
+| `watch` | `boolean \| 'shallow'` | `true`  | Следить за изменениями и обновлять cookie: `true` — глубокое наблюдение, `'shallow'` — только верхний уровень, `false` — отключить. <br/> **Примечание:** при изменении cookie снаружи обновите значения `useCookie` вручную через [`refreshCookie`](/docs/api/utils/refresh-cookie). |
 | `readonly` | `boolean` | `false` | При `true` запись в cookie отключена. |
-| `maxAge` | `number` | `undefined` | Максимальный возраст в секундах ([атрибут `Max-Age`](https://tools.ietf.org/html/rfc6265#section-5.2.2)). Число округляется вниз до целого. По умолчанию не задано. |
-| `expires` | `Date` | `undefined` | Дата истечения. По умолчанию не задана; клиенты обычно считают cookie несессионной и удаляют при выходе из браузера. <br/> **Примечание:** по [модели хранения cookie](https://tools.ietf.org/html/rfc6265#section-5.3), если заданы и `expires`, и `maxAge`, приоритет у `maxAge`, но не все клиенты так делают — лучше указывать одну и ту же дату/время. <br/>Если ни `expires`, ни `maxAge` нет, cookie сессионная и удалится при закрытии браузера. |
+| `maxAge` | `number` | `undefined` | Максимальный возраст в секундах ([атрибут `Max-Age`](https://datatracker.ietf.org/doc/html/rfc6265#section-5.2.2)). Число округляется вниз до целого. По умолчанию не задано. |
+| `expires` | `Date` | `undefined` | Дата истечения. По умолчанию не задана; клиенты обычно считают cookie несессионной и удаляют при выходе из браузера. <br/> **Примечание:** по [модели хранения cookie](https://datatracker.ietf.org/doc/html/rfc6265#section-5.3), если заданы и `expires`, и `maxAge`, приоритет у `maxAge`, но не все клиенты так делают — лучше указывать одну и ту же дату/время. <br/>Если ни `expires`, ни `maxAge` нет, cookie сессионная и удалится при закрытии браузера. |
 | `httpOnly` | `boolean` | `false` | Атрибут HttpOnly. <br/> **Примечание:** при `true` клиентский JavaScript не увидит cookie в `document.cookie`. |
-| `secure` | `boolean` | `false` | Атрибут [`Secure`](https://tools.ietf.org/html/rfc6265#section-5.2.5). <br/>**Примечание:** при `true` без HTTPS клиент может не отправлять cookie обратно — возможны ошибки гидратации. |
+| `secure` | `boolean` | `false` | Атрибут [`Secure`](https://datatracker.ietf.org/doc/html/rfc6265#section-5.2.5). <br/>**Примечание:** при `true` без HTTPS клиент может не отправлять cookie обратно — возможны ошибки гидратации. |
 | `partitioned` | `boolean` | `false` | Атрибут [`Partitioned`](https://datatracker.ietf.org/doc/html/draft-cutler-httpbis-partitioned-cookies#section-2.1). <br/>**Примечание:** спецификация ещё не финальна. Многие клиенты могут игнорировать атрибут. Подробнее — в [предложении CHIPS](https://github.com/privacycg/CHIPS). |
-| `domain` | `string` | `undefined` | Атрибут [`Domain`](https://tools.ietf.org/html/rfc6265#section-5.2.3). По умолчанию домен не задаётся; cookie обычно действует для текущего домена. |
-| `path` | `string` | `'/'` | Атрибут [`Path`](https://tools.ietf.org/html/rfc6265#section-5.2.4). По умолчанию считается ["путь по умолчанию"](https://tools.ietf.org/html/rfc6265#section-5.1.4). |
-| `sameSite` | `boolean \| string` | `undefined` | Атрибут [`SameSite`](https://tools.ietf.org/html/draft-ietf-httpbis-rfc6265bis-03#section-4.1.2.7). <br/>- `true` — `SameSite=Strict`.<br/>- `false` — атрибут не задаётся.<br/>- `'lax'` — `Lax`.<br/>- `'none'` — `None` (явная кросс-сайтовая cookie).<br/>- `'strict'` — `Strict`. |
+| `domain` | `string` | `undefined` | Атрибут [`Domain`](https://datatracker.ietf.org/doc/html/rfc6265#section-5.2.3). По умолчанию домен не задаётся; cookie обычно действует для текущего домена. |
+| `path` | `string` | `'/'` | Атрибут [`Path`](https://datatracker.ietf.org/doc/html/rfc6265#section-5.2.4). По умолчанию считается ["путь по умолчанию"](https://datatracker.ietf.org/doc/html/rfc6265#section-5.1.4). |
+| `sameSite` | `boolean \| string` | `undefined` | Атрибут [`SameSite`](https://datatracker.ietf.org/doc/html/draft-ietf-httpbis-rfc6265bis-03#section-4.1.2.7). <br/>- `true` — `SameSite=Strict`.<br/>- `false` — атрибут не задаётся.<br/>- `'lax'` — `Lax`.<br/>- `'none'` — `None` (явная кросс-сайтовая cookie).<br/>- `'strict'` — `Strict`. |
 
 ## Возвращаемое значение
 
@@ -180,4 +180,4 @@ export default defineEventHandler((event) => {
 })
 ```
 
-:link-example{to="/docs/3.x/examples/advanced/use-cookie"}
+:link-example{to="/docs/examples/advanced/use-cookie"}

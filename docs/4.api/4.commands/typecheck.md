@@ -10,7 +10,7 @@ links:
 
 <!--typecheck-cmd-->
 ```bash [Terminal]
-npx nuxt typecheck [ROOTDIR] [--cwd=<directory>] [--logLevel=<silent|info|verbose>]
+npx nuxt typecheck [ROOTDIR] [--cwd=<directory>] [--logLevel=<silent|info|verbose>] [--dotenv] [-e, --extends=<layer-name>]
 ```
 <!--/typecheck-cmd-->
 
@@ -31,12 +31,14 @@ npx nuxt typecheck [ROOTDIR] [--cwd=<directory>] [--logLevel=<silent|info|verbos
 --- | --- | ---
 `--cwd=<directory>` |  | Рабочая директория; переопределяет ROOTDIR (по умолчанию: `.`)
 `--logLevel=<silent\|info\|verbose>` |  | Уровень логирования при сборке
+`--dotenv` |  | Путь к файлу `.env` для загрузки, относительно корня проекта
+`-e, --extends=<layer-name>` |  | Расширение от слоя Nuxt
 <!--/typecheck-opts-->
 
 ::note
-Команда устанавливает `process.env.NODE_ENV` в `production`. Чтобы переопределить, задайте `NODE_ENV` в файле [`.env`](/docs/3.x/directory-structure/env) или в командной строке.
+Команда устанавливает `process.env.NODE_ENV` в `production`. Чтобы переопределить, задайте `NODE_ENV` в файле [`.env`](/docs/directory-structure/env) или в командной строке.
 ::
 
-::read-more{to="/docs/3.x/guide/concepts/typescript#type-checking"}
+::read-more{to="/docs/guide/concepts/typescript#type-checking"}
 Подробнее о включении проверки типов при сборке или в режиме разработки.
 ::

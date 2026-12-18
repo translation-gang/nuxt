@@ -24,6 +24,6 @@ clearError()
 clearError({ redirect: '/homepage' })
 ```
 
-Ошибки устанавливаются в состоянии с помощью [`useError()`](/docs/3.x/api/composables/use-error). Композабл `clearError` сбросит это состояние и вызовет хук `app:error:cleared` с предоставленными параметрами.
+Ошибки устанавливаются в состоянии с помощью [`useError()`](/docs/api/composables/use-error). Композабл `clearError` сбросит это состояние и вызовет хук `app:error:cleared` с предоставленными параметрами.
 
-:read-more{to="/docs/3.x/getting-started/error-handling"}
+:read-more{to="/docs/getting-started/error-handling"}

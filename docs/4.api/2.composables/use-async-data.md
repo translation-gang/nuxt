@@ -11,7 +11,7 @@ links:
 Вы можете использовать useAsyncData на страницах, в компонентах и плагинах, чтобы получить доступ к данным, которые разрешаются асинхронно.
 
 ::note
-[`useAsyncData`](/docs/3.x/api/composables/use-async-data) — композабл для вызова внутри [контекста Nuxt](/docs/3.x/guide/going-further/nuxt-app#the-nuxt-context). Этот метод возвращает реактивные композаблы и обрабатывает добавление ответов в Nuxt payload, чтобы они могли быть переданы от сервера к клиенту **без повторной загрузки данных** на клиенте при гидратации страницы.
+[`useAsyncData`](/docs/api/composables/use-async-data) — композабл для вызова внутри [контекста Nuxt](/docs/guide/going-further/nuxt-app#the-nuxt-context). Этот метод возвращает реактивные композаблы и обрабатывает добавление ответов в Nuxt payload, чтобы они могли быть переданы от сервера к клиенту **без повторной загрузки данных** на клиенте при гидратации страницы.
 ::
 
 ## Использование
@@ -25,7 +25,7 @@ const { data, status, pending, error, refresh, clear } = await useAsyncData(
 </script>
 ```
 
-::warning{to="/docs/3.x/guide/recipes/custom-usefetch#custom-usefetchuseasyncdata"}
+::warning{to="/docs/guide/recipes/custom-usefetch#custom-usefetchuseasyncdata"}
 Если вы используете собственную обёртку над `useAsyncData`, не используйте `await` внутри неё — это может дать непредсказуемое поведение. См. рецепт про пользовательский `useFetch`/`useAsyncData`.
 ::
 
@@ -130,17 +130,17 @@ const { data, error } = await useAsyncData(
 - истёк `options.timeout`
 
 ::warning
-[`useAsyncData`](/docs/3.x/api/composables/use-async-data) — зарезервированное имя компилятора; свою функцию так называть нельзя.
+[`useAsyncData`](/docs/api/composables/use-async-data) — зарезервированное имя компилятора; свою функцию так называть нельзя.
 ::
 
-:read-more{to="/docs/3.x/getting-started/data-fetching#useasyncdata"}
+:read-more{to="/docs/getting-started/data-fetching#useasyncdata"}
 
 ## Параметры
 
 - `key`: уникальный ключ, который гарантирует, что получение данных может быть правильно дедуплицировано между запросами. Если вы не предоставляете ключ, то ключ, уникальный для имени файла и номера строки экземпляра `useAsyncData`, будет сгенерирован для вас.
 - `handler`: асинхронная функция, которая должна возвращать истинное значение (например, она не должна быть `undefined` или `null`), иначе запрос может быть дублирован на клиенте.
 ::warning
-Функция `handler` должна быть **без побочных эффектов**, чтобы поведение при SSR и гидратации на клиенте было предсказуемым. Для побочных эффектов используйте утилиту [`callOnce`](/docs/3.x/api/utils/call-once).
+Функция `handler` должна быть **без побочных эффектов**, чтобы поведение при SSR и гидратации на клиенте было предсказуемым. Для побочных эффектов используйте утилиту [`callOnce`](/docs/api/utils/call-once).
 ::
 - `options`:
   - `server`: параметр, определяющий, следует ли получать данные на сервере (по умолчанию `true`)
@@ -167,7 +167,7 @@ const { data, error } = await useAsyncData(
 Под капотом `lazy: false` использует `<Suspense>` и удерживает загрузку маршрута до получения данных. Для более отзывчивого интерфейса рассмотрите `lazy: true` и отображение состояния загрузки в шаблоне.
 ::
 
-::read-more{to="/docs/3.x/api/composables/use-lazy-async-data"}
+::read-more{to="/docs/api/composables/use-lazy-async-data"}
 Вы можете использовать `useLazyAsyncData`, чтобы получить то же поведение, что и `lazy: true` с `useAsyncData`.
 ::
 
@@ -203,7 +203,7 @@ const { data: users2 } = useAsyncData('users', (_nuxtApp, { signal }) => $fetch(
 ```
 
 ::tip
-Состояние с ключом из `useAsyncData` доступно в приложении через [`useNuxtData`](/docs/3.x/api/composables/use-nuxt-data).
+Состояние с ключом из `useAsyncData` доступно в приложении через [`useNuxtData`](/docs/api/composables/use-nuxt-data).
 ::
 
 ## Возвращаемые значения
@@ -224,7 +224,7 @@ const { data: users2 } = useAsyncData('users', (_nuxtApp, { signal }) => $fetch(
 По умолчанию Nuxt ждёт, пока `refresh` не будет завершён, прежде чем его можно будет выполнить снова.
 
 ::note
-Если данные не запрашивались на сервере (например, при `server: false`), они _не_ появятся до завершения гидратации. Даже при `await` [`useAsyncData`](/docs/3.x/api/composables/use-async-data) на клиенте в `<script setup>` `data` останется `undefined`.
+Если данные не запрашивались на сервере (например, при `server: false`), они _не_ появятся до завершения гидратации. Даже при `await` [`useAsyncData`](/docs/api/composables/use-async-data) на клиенте в `<script setup>` `data` останется `undefined`.
 ::
 
 ## Тип
@@ -280,4 +280,4 @@ interface AsyncDataExecuteOptions {
 type AsyncDataRequestStatus = 'idle' | 'pending' | 'success' | 'error'
 ```
 
-:read-more{to="/docs/3.x/getting-started/data-fetching"}
+:read-more{to="/docs/getting-started/data-fetching"}

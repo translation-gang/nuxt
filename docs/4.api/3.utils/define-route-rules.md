@@ -8,7 +8,7 @@ links:
     size: xs
 ---
 
-::read-more{to="/docs/3.x/guide/going-further/experimental-features#inlinerouterules" icon="i-lucide-star"}
+::read-more{to="/docs/guide/going-further/experimental-features#inlinerouterules" icon="i-lucide-star"}
 Эта функция является экспериментальной, и для ее использования необходимо включить опцию `experimental.inlineRouteRules` в вашем `nuxt.config`.
 ::
 
@@ -37,7 +37,7 @@ export default defineNuxtConfig({
 ```
 
 ::note
-При выполнении [`nuxt build`](/docs/3.x/api/commands/build) главная страница пререндерится в файл `.output/public/index.html` и будет отдаваться статически.
+При выполнении [`nuxt build`](/docs/api/commands/build) главная страница пререндерится в файл `.output/public/index.html` и будет отдаваться статически.
 ::
 
 ## Заметки
@@ -45,8 +45,8 @@ export default defineNuxtConfig({
 - Правило, определенное в `~/pages/foo/bar.vue`, будет применено к запросам `/foo/bar`.
 - Правило в `~/pages/foo/[id].vue` будет применено к запросам `/foo/**`.
 
-Для более точного управления, например, если вы используете настраиваемый `path` или `alias`, заданный в [`definePageMeta`](/docs/3.x/api/utils/define-page-meta) страницы, задайте `routeRules` напрямую в `nuxt.config`.
+Для более точного управления, например, если вы используете настраиваемый `path` или `alias`, заданный в [`definePageMeta`](/docs/api/utils/define-page-meta) страницы, задайте `routeRules` напрямую в `nuxt.config`.
 
-::read-more{to="/docs/3.x/guide/concepts/rendering#hybrid-rendering" icon="i-lucide-medal"}
+::read-more{to="/docs/guide/concepts/rendering#hybrid-rendering" icon="i-lucide-medal"}
 Узнайте больше о `routeRules`.
 ::

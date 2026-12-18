@@ -9,7 +9,7 @@ links:
 ---
 
 ::warning
-`abortNavigation` можно использовать только внутри [обработчика middleware маршрута](/docs/3.x/directory-structure/middleware).
+`abortNavigation` можно использовать только внутри [обработчика middleware маршрута](/docs/directory-structure/middleware).
 ::
 
 ## Тип
