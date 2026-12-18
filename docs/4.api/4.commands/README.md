@@ -2,8 +2,8 @@
 navigation: false
 ---
 
-# Nuxt CLI Commands
+# Команды Nuxt CLI
 
-The Nuxt CLI command reference now lives in the `docs/` directory of <https://github.com/nuxt/cli>, which is the source of truth for these pages.
+Справочник команд Nuxt CLI теперь находится в каталоге `docs/` репозитория <https://github.com/nuxt/cli> — он источник истины для этих страниц.
 
-Editing files in this directory has no effect on the website. Please open your pull request against `nuxt/cli` instead.
+Правка файлов в этом каталоге не влияет на сайт. Пожалуйста, отправляйте pull request в `nuxt/cli`.
