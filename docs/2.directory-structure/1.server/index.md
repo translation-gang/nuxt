@@ -1,32 +1,32 @@
 ---
 title: server
 head.title: 'server/'
-description: The server/ directory is used to register API routes, server routes, middleware and other server code for your application.
-navigation.title: Overview
+description: Директория server/ используется для регистрации API-маршрутов, серверных маршрутов, мидлвара и другого серверного кода приложения.
+navigation.title: Обзор
 navigation.icon: i-vscode-icons-folder-type-server
 ---
 
-Nuxt scans the `server/` directory to register the server routes, middleware and other server code of your application, and reloads them when they change in development.
+Nuxt сканирует директорию `server/`, чтобы зарегистрировать серверные маршруты, мидлвар и другой серверный код приложения, и перезагружает их при изменениях в режиме разработки.
 
-```bash [Directory Structure]
+```bash [Структура каталогов]
 -| server/
 ---| api/
 -----| hello.ts      # /api/hello
 ---| routes/
 -----| bonjour.ts    # /bonjour
 ---| middleware/
------| log.ts        # log all requests
+-----| log.ts        # логирование всех запросов
 ---| plugins/
------| setup.ts      # runs when the server starts
+-----| setup.ts      # выполняется при запуске сервера
 ---| utils/
------| format.ts     # auto-imported in server code
+-----| format.ts     # автоимпортируется в серверном коде
 ---| types/
------| todo.ts       # auto-imported types for server code
+-----| todo.ts       # автоимпортируемые типы для серверного кода
 ---| tasks/
 -----| db/
--------| seed.ts     # the `db:seed` task
+-------| seed.ts     # задача `db:seed`
 ---| assets/
------| data.json     # bundled with the server, read at runtime
+-----| data.json     # включается в сборку сервера, читается в рантайме
 ```
 
 ```ts twoslash [server/api/hello.ts]
@@ -39,7 +39,7 @@ export default defineHandler((event) => {
 })
 ```
 
-You can now call this API from your pages and components, on the server and in the browser:
+Теперь этот API можно вызывать из страниц и компонентов, на сервере и в браузере:
 
 ```vue [app/pages/index.vue]
 <script setup lang="ts">
@@ -52,30 +52,30 @@ const { data } = await useFetch('/api/hello')
 ```
 
 ::read-more{to="/docs/guide/going-further/server-imports"}
-`nuxt/server` is the import surface for server utilities. It is not tied to a particular h3 or Nitro version.
+`nuxt/server` — поверхность импорта для серверных утилит. Она не привязана к конкретной версии h3 или Nitro.
 ::
 
-## Server Builders
+## Серверные сборщики
 
-The `server/` directory is served by the Nitro-based server builders: `@nuxt/nitro-server` (the default, running Nitro v3) and `@nuxt/nitropack-server` (Nitro v2). Some features of the directory, such as [server plugins](/docs/directory-structure/server/plugins), [tasks](/docs/directory-structure/server/tasks) and [server assets](/docs/directory-structure/server/assets), exist only on Nitro and are marked as such.
+Директорию `server/` обслуживают серверные сборщики на базе Nitro: `@nuxt/nitro-server` (по умолчанию, работает на Nitro v3) и `@nuxt/nitropack-server` (Nitro v2). Некоторые возможности директории, например [серверные плагины](/docs/directory-structure/server/plugins), [задачи](/docs/directory-structure/server/tasks) и [серверные ассеты](/docs/directory-structure/server/assets), существуют только на Nitro и помечены соответствующим образом.
 
-The experimental `@nuxt/vite-server` builder does not serve the `server/` directory, and warns when a project has one.
+Экспериментальный сборщик `@nuxt/vite-server` не обслуживает директорию `server/` и предупреждает, если она есть в проекте.
 
 :read-more{to="/docs/guide/going-further/builders#serving-server-handlers"}
 
-## Vue App and Server Code
+## Код Vue-приложения и серверный код
 
 ::important
-Do not import Vue app code (components, composables, or other app-only utilities) in your server routes or utilities, and do not import server-only code in your Vue app.
+Не импортируйте код Vue-приложения (компоненты, composables и другие утилиты, доступные только приложению) в серверные маршруты или утилиты, и не импортируйте серверный код во Vue-приложение.
 ::
 
-The Vue app and the server are bundled separately and run in different contexts. Code that both need belongs in the [`shared/`](/docs/directory-structure/shared) directory.
+Vue-приложение и сервер собираются отдельно и работают в разных контекстах. Код, нужный обоим, должен находиться в директории [`shared/`](/docs/directory-structure/shared).
 
-:read-more{to="/docs/directory-structure/shared#vue-app-and-server-code" title="Vue App and Server Code"}
+:read-more{to="/docs/directory-structure/shared#vue-app-and-server-code" title="Код Vue-приложения и серверный код"}
 
-## Server Alias :badge[v4.3]{color="info" size="xs" class="align-middle"}
+## Серверный алиас :badge[v4.3]{color="info" size="xs" class="align-middle"}
 
-You can use the `#server` alias to import files from anywhere within the `server/` directory, regardless of the importing file's location.
+Можно использовать алиас `#server` для импорта файлов из любой части директории `server/`, независимо от расположения импортирующего файла.
 
 ```ts [server/api/users/[id\\]/profile.ts]
 import { defineHandler, getRouterParam } from 'nuxt/server'
@@ -87,68 +87,68 @@ export default defineHandler((event) => {
 ```
 
 ::note
-The `#server` alias can only be used within the `server/` directory. Importing from `#server` in the Vue app fails the build.
+Алиас `#server` можно использовать только внутри директории `server/`. Импорт из `#server` во Vue-приложении ломает сборку.
 ::
 
 ## TypeScript
 
-Server code runs in a different context from the Vue app, with its own auto-imports and types. Nuxt generates a `.nuxt/tsconfig.server.json` that covers the `server/` directory, and the [`tsconfig.json`](/docs/directory-structure/tsconfig) at the root of your project references it. To change its options, use `typescript.serverTsConfig` in your `nuxt.config`.
+Серверный код выполняется в другом контексте, чем Vue-приложение, со своими автоимпортами и типами. Nuxt генерирует `.nuxt/tsconfig.server.json`, который покрывает директорию `server/`, а [`tsconfig.json`](/docs/directory-structure/tsconfig) в корне проекта ссылается на него. Чтобы изменить его настройки, используйте `typescript.serverTsConfig` в `nuxt.config`.
 
 :read-more{to="/docs/guide/concepts/typescript#project-references"}
 
-## Server Routes
+## Серверные маршруты
 
-Files in `server/api/` are registered as routes prefixed with `/api`, and files in `server/routes/` as routes without a prefix.
+Файлы в `server/api/` регистрируются как маршруты с префиксом `/api`, а файлы в `server/routes/` — как маршруты без префикса.
 
 ::card-group
   ::card{icon="i-vscode-icons-folder-type-api" title="server/api/" to="/docs/directory-structure/server/api"}
-  API routes, route parameters, HTTP methods, and common request and response recipes.
+  API-маршруты, параметры маршрутов, HTTP-методы и типовые рецепты запросов и ответов.
   ::
   ::card{icon="i-vscode-icons-folder-type-route" title="server/routes/" to="/docs/directory-structure/server/routes"}
-  Server routes without the `/api` prefix, such as a generated `/sitemap.xml`.
+  Серверные маршруты без префикса `/api`, например сгенерированный `/sitemap.xml`.
   ::
 ::
 
-## Server Middleware
+## Серверный мидлвар
 
-Files in `server/middleware/` run on every request, before the matching server route or page.
+Файлы в `server/middleware/` выполняются при каждом запросе, до подходящего серверного маршрута или страницы.
 
 :read-more{to="/docs/directory-structure/server/middleware"}
 
-## Server Plugins
+## Серверные плагины
 
-Files in `server/plugins/` are registered as Nitro plugins, which run once when the server starts.
+Файлы в `server/plugins/` регистрируются как плагины Nitro, которые выполняются один раз при запуске сервера.
 
 :read-more{to="/docs/directory-structure/server/plugins"}
 
-## Server Utilities
+## Серверные утилиты
 
-Exports of the files in `server/utils/` are auto-imported in your server code.
+Экспорты файлов из `server/utils/` автоимпортируются в серверном коде.
 
 :read-more{to="/docs/directory-structure/server/utils"}
 
-## Server Types
+## Серверные типы
 
-Types exported from the files in `server/types/` are auto-imported in your server code.
+Типы, экспортируемые из файлов в `server/types/`, автоимпортируются в серверном коде.
 
 :read-more{to="/docs/directory-structure/server/types"}
 
-## Server Tasks
+## Серверные задачи
 
-Files in `server/tasks/` define Nitro tasks, which run on demand or on a schedule.
+Файлы в `server/tasks/` определяют задачи Nitro, которые выполняются по запросу или по расписанию.
 
 :read-more{to="/docs/directory-structure/server/tasks"}
 
-## Server Assets
+## Серверные ассеты
 
-Files in `server/assets/` are bundled with the server, which can read them at runtime.
+Файлы в `server/assets/` включаются в сборку сервера, который может читать их в рантайме.
 
 :read-more{to="/docs/directory-structure/server/assets"}
 
-## Nitro Configuration
+## Конфигурация Nitro
 
-With a Nitro server builder, the `nitro` key in your `nuxt.config` configures Nitro directly, including its KV storage.
+При серверном сборщике на базе Nitro ключ `nitro` в `nuxt.config` напрямую настраивает Nitro, включая его KV-хранилище.
 
 ::read-more{to="/docs/guide/nitro"}
-Read more about Nitro configuration, Nitro builders and storage in the Nitro guide.
+Подробнее о конфигурации Nitro, сборщиках Nitro и хранилище — в руководстве по Nitro.
 ::
