@@ -15,7 +15,7 @@ links:
 const count = useState('counter', () => Math.round(Math.random() * 100))
 ```
 
-:read-more{to="/docs/4.x/getting-started/state-management"}
+:read-more{to="/docs/getting-started/state-management"}
 
 ::important
 Данные внутри `useState` сериализуются в JSON, поэтому в них не должно быть ничего несериализуемого: классов, функций, символов.
@@ -43,7 +43,7 @@ export function useState<T> (init?: () => T | Ref<T>): Ref<T>
 export function useState<T> (key: string, init?: () => T | Ref<T>): Ref<T>
 ```
 
-- `key`: Уникальный ключ для дедупликации данных между запросами. Если не указан, генерируется по файлу и строке вызова [`useState`](/docs/4.x/api/composables/use-state).
+- `key`: Уникальный ключ для дедупликации данных между запросами. Если не указан, генерируется по файлу и строке вызова [`useState`](/docs/api/composables/use-state).
 - `init`: Функция начального значения, когда состояние ещё не инициализировано. Может возвращать `Ref`.
 - `T`: (только TypeScript) тип состояния.
 
@@ -53,6 +53,6 @@ export function useState<T> (key: string, init?: () => T | Ref<T>): Ref<T>
 
 Ошибка возникает при попытке сохранить в `useState` несериализуемые данные (например, экземпляры классов).
 
-Чтобы хранить экземпляры классов, не поддерживаемые Nuxt, используйте [`definePayloadPlugin`](/docs/4.x/api/composables/use-nuxt-app#custom-reducerreviver) и задайте свой сериализатор и десериализатор.
+Чтобы хранить экземпляры классов, не поддерживаемые Nuxt, используйте [`definePayloadPlugin`](/docs/api/composables/use-nuxt-app#custom-reducerreviver) и задайте свой сериализатор и десериализатор.
 
-:read-more{to="/docs/4.x/api/composables/use-nuxt-app#payload"}
+:read-more{to="/docs/api/composables/use-nuxt-app#payload"}

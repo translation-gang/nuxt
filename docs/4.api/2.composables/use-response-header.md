@@ -12,7 +12,7 @@ links:
 Композабл доступен в Nuxt v3.14+.
 ::
 
-Встроенный [`useResponseHeader`](/docs/4.x/api/composables/use-response-header) задаёт любой заголовок ответа сервера в страницах, компонентах и плагинах.
+Встроенный [`useResponseHeader`](/docs/api/composables/use-response-header) задаёт любой заголовок ответа сервера в страницах, компонентах и плагинах.
 
 ```ts
 // задать свой заголовок ответа
@@ -36,7 +36,7 @@ header.value = 'my-value'
 </template>
 ```
 
-Заголовок для всех страниц через [middleware](/docs/4.x/directory-structure/app/middleware):
+Заголовок для всех страниц через [middleware](/docs/directory-structure/app/middleware):
 
 ```ts [app/middleware/my-header-middleware.ts]
 export default defineNuxtRouteMiddleware((to, from) => {

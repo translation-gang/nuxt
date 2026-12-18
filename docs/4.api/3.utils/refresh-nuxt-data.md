@@ -92,4 +92,4 @@ async function refresh () {
 Если доступен экземпляр asyncData, предпочтительнее вызывать его метод `refresh` или `execute`.
 ::
 
-:read-more{to="/docs/4.x/getting-started/data-fetching"}
+:read-more{to="/docs/getting-started/data-fetching"}

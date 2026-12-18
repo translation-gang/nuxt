@@ -11,7 +11,7 @@ links:
 
 ## Описание
 
-`useLayout` возвращает computed ref с макетом для текущего маршрута по той же цепочке, что и [`<NuxtLayout>`](/docs/4.x/api/components/nuxt-layout): сначала `layout` из meta страницы, затем `appLayout` из [route rules](/docs/4.x/guide/concepts/rendering#hybrid-rendering), затем `'default'`.
+`useLayout` возвращает computed ref с макетом для текущего маршрута по той же цепочке, что и [`<NuxtLayout>`](/docs/api/components/nuxt-layout): сначала `layout` из meta страницы, затем `appLayout` из [route rules](/docs/guide/concepts/rendering#hybrid-rendering), затем `'default'`.
 
 Внутри отрендеренного `<NuxtLayout>` отражает оборачивающий макет; вне его (например, в `app.vue`) возвращает макет, который был бы выбран для текущего маршрута.
 

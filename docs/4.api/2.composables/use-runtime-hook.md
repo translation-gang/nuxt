@@ -23,7 +23,7 @@ function useRuntimeHook<THookName extends keyof RuntimeNuxtHooks> (
 
 ### Параметры
 
-- `name`: имя runtime-хука для регистрации. Полный список — [runtime-хуки Nuxt](/docs/4.x/api/advanced/hooks#app-hooks-runtime).
+- `name`: имя runtime-хука для регистрации. Полный список — [runtime-хуки Nuxt](/docs/api/advanced/hooks#app-hooks-runtime).
 - `fn`: колбэк при срабатывании хука. Сигнатура зависит от имени хука.
 
 ### Возвращаемое значение

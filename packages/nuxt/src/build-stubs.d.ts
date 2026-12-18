@@ -15,15 +15,15 @@ declare module '#build/css.mjs'
 declare module '#build/error-component.mjs'
 
 declare module '#build/fetch' {
-  const $fetch: import('nitro/types').$Fetch
+  const $fetch: import('./app/types/fetch').TypedFetch
   export { $fetch }
 }
 declare module '#build/fetch.client.mjs' {
-  const $fetch: import('nitro/types').$Fetch
+  const $fetch: import('./app/types/fetch').TypedFetch
   export { $fetch }
 }
 declare module '#build/fetch.server.mjs' {
-  const $fetch: import('nitro/types').$Fetch
+  const $fetch: import('./app/types/fetch').TypedFetch
   export { $fetch }
 }
 declare module '#build/fetch-setup'
@@ -49,10 +49,13 @@ declare module '#build/root-component.mjs'
 declare module '#build/route-rules.mjs'
 declare module '#build/test-component-wrapper.mjs'
 declare module '#build/unhead-options.mjs'
+declare module '#build/unhead-client.mjs' {
+  export const createClientHead: () => import('@unhead/vue/types').VueHeadClient
+  export const appComponentHead: import('@unhead/vue/types').SerializableHead[]
+}
 declare module '#build/unhead.config.mjs'
 
 declare module '#components'
 declare module '#imports'
 declare module '#app-manifest'
 declare module '#internal/*'
-declare module '#spa-template'

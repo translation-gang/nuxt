@@ -16,8 +16,12 @@ links:
 Заголовки, **не предназначенные для проброса**, в запрос **не попадут**. В их числе, например: `transfer-encoding`, `connection`, `keep-alive`, `upgrade`, `expect`, `host`, `accept`.
 ::
 
+::important
+Headers are only forwarded to paths starting with `/` (such as `/api/cookies`). Requests to an absolute URL, including one pointing at your own app, are sent without them.
+::
+
 ::tip
-Композабл [`useFetch`](/docs/4.x/api/composables/use-fetch) внутри использует `useRequestFetch` для автоматической передачи контекста и заголовков.
+Композабл [`useFetch`](/docs/api/composables/use-fetch) внутри использует `useRequestFetch` для автоматической передачи контекста и заголовков.
 ::
 
 ::code-group
@@ -36,6 +40,8 @@ const { data: notForwarded } = await useAsyncData((_nuxtApp, { signal }) => $fet
 ```
 
 ```ts [server/api/cookies.ts]
+import { defineEventHandler, parseCookies } from 'nuxt/server'
+
 export default defineEventHandler((event) => {
   const cookies = parseCookies(event)
 
@@ -46,5 +52,5 @@ export default defineEventHandler((event) => {
 ::
 
 ::tip
-В браузере при клиентской навигации `useRequestFetch` ведёт себя как обычный [`$fetch`](/docs/4.x/api/utils/dollarfetch).
+В браузере при клиентской навигации `useRequestFetch` ведёт себя как обычный [`$fetch`](/docs/api/utils/$fetch).
 ::

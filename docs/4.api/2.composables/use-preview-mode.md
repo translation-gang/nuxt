@@ -12,7 +12,7 @@ links:
 
 Режим предпросмотра позволяет видеть, как изменения будут выглядеть на «боевом» сайте, не показывая их пользователям.
 
-Встроенный композабл `usePreviewMode` даёт доступ к состоянию предпросмотра и управление им. При включённом режиме он принудительно обновляет данные [`useAsyncData`](/docs/4.x/api/composables/use-async-data) и [`useFetch`](/docs/4.x/api/composables/use-fetch) для перерисовки контента предпросмотра.
+Встроенный композабл `usePreviewMode` даёт доступ к состоянию предпросмотра и управление им. При включённом режиме он принудительно обновляет данные [`useAsyncData`](/docs/api/composables/use-async-data) и [`useFetch`](/docs/api/composables/use-fetch) для перерисовки контента предпросмотра.
 
 ```ts
 const { enabled, state } = usePreviewMode()
@@ -37,7 +37,7 @@ export function useMyPreviewMode () {
 
 ### Изменение состояния по умолчанию
 
-`usePreviewMode` сохраняет в state значение параметра `token` из URL. Состояние можно расширить через `getState`; оно будет доступно во всех вызовах [`usePreviewMode`](/docs/4.x/api/composables/use-preview-mode).
+`usePreviewMode` попытается сохранить в state значение параметра `token` из URL. Состояние можно изменить, и оно будет доступно во всех вызовах [`usePreviewMode`](/docs/api/composables/use-preview-mode).
 
 ```ts
 const data1 = ref('data1')
@@ -109,5 +109,5 @@ npx nuxt preview
 Страницу предпросмотра можно открыть, добавив к URL параметр `preview`, например `http://localhost:3000/?preview=true`.
 
 ::note
-`usePreviewMode` проверяйте локально через `nuxt generate` и затем `nuxt preview`, а не через `nuxt dev`. (Команда [preview](/docs/4.x/api/commands/preview) не связана с режимом предпросмотра.)
+`usePreviewMode` проверяйте локально через `nuxt generate` и затем `nuxt preview`, а не через `nuxt dev`. (Команда [preview](/docs/api/commands/preview) не связана с режимом предпросмотра.)
 ::

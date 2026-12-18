@@ -8,7 +8,7 @@ links:
     size: xs
 ---
 
-`useNuxtApp` — встроенный композабл для доступа к общему runtime-контексту Nuxt ([контекст Nuxt](/docs/4.x/guide/going-further/nuxt-app#the-nuxt-context)). Доступен на клиенте и сервере (но не внутри маршрутов Nitro). Через него доступны экземпляр Vue-приложения, runtime-хуки, переменные runtime config и внутреннее состояние (`ssrContext`, `payload`).
+`useNuxtApp` — встроенный композабл для доступа к общему runtime-контексту Nuxt ([контекст Nuxt](/docs/guide/going-further/nuxt-app#the-nuxt-context)). Доступен на клиенте и сервере (но не внутри маршрутов Nitro). Через него доступны экземпляр Vue-приложения, runtime-хуки, переменные runtime config и внутреннее состояние (`ssrContext`, `payload`).
 
 ```vue [app/app.vue]
 <script setup lang="ts">
@@ -16,11 +16,11 @@ const nuxtApp = useNuxtApp()
 </script>
 ```
 
-Если контекст недоступен, `useNuxtApp` выбросит исключение. В композаблах, где `nuxtApp` не обязателен, или для проверки наличия контекста без исключения используйте [`tryUseNuxtApp`](/docs/4.x/api/composables/use-nuxt-app#tryusenuxtapp).
+Если контекст недоступен, `useNuxtApp` выбросит исключение. В композаблах, где `nuxtApp` не обязателен, или для проверки наличия контекста без исключения используйте [`tryUseNuxtApp`](/docs/api/composables/use-nuxt-app#tryusenuxtapp).
 
 <!--
 note
-По умолчанию общий runtime-контекст Nuxt изолирован под опцией [`buildId`](/docs/4.x/api/nuxt-config#buildid). Это позволяет поддерживать несколько runtime-контекстов.
+По умолчанию общий runtime-контекст Nuxt изолирован под опцией [`buildId`](/docs/api/nuxt-config#buildid). Это позволяет поддерживать несколько runtime-контекстов.
 
 ## Параметры
 
@@ -30,7 +30,7 @@ note
 
 ### `provide (name, value)`
 
-`nuxtApp` — runtime-контекст, который можно расширять [плагинами Nuxt](/docs/4.x/directory-structure/app/plugins). Функция `provide` создаёт плагины и делает значения и методы доступными во всём приложении.
+`nuxtApp` — runtime-контекст, который можно расширять [плагинами Nuxt](/docs/directory-structure/app/plugins). Функция `provide` создаёт плагины и делает значения и методы доступными во всём приложении.
 
 `provide` принимает параметры `name` и `value`.
 
@@ -46,11 +46,11 @@ console.log(nuxtApp.$hello('name'))
 
 ### `hook(name, cb)`
 
-Хуки `nuxtApp` позволяют настраивать runtime-поведение приложения. Их можно использовать в композаблах Vue и [плагинах Nuxt](/docs/4.x/directory-structure/app/plugins), чтобы встроиться в жизненный цикл рендеринга.
+Хуки `nuxtApp` позволяют настраивать runtime-поведение приложения. Их можно использовать в композаблах Vue и [плагинах Nuxt](/docs/directory-structure/app/plugins), чтобы встроиться в жизненный цикл рендеринга.
 
 Функция `hook` добавляет логику в определённую точку жизненного цикла. Чаще всего используется при создании плагинов.
 
-Список runtime-хуков: [Runtime Hooks](/docs/4.x/api/advanced/hooks#app-hooks-runtime).
+Список runtime-хуков: [Runtime Hooks](/docs/api/advanced/hooks#app-hooks-runtime).
 
 ```ts [app/plugins/test.ts]
 export default defineNuxtPlugin((nuxtApp) => {
@@ -84,8 +84,8 @@ await nuxtApp.callHook('my-plugin:init')
 
 Полезные методы:
 - [`component()`](https://vuejs.org/api/application#app-component) — регистрация глобального компонента или получение уже зарегистрированного.
-- [`directive()`](https://vuejs.org/api/application#app-directive) — регистрация глобальной директивы или получение уже зарегистрированной [(пример)](/docs/4.x/directory-structure/app/plugins#vue-directives).
-- [`use()`](https://vuejs.org/api/application#app-use) — установка [плагина Vue](https://vuejs.org/guide/reusability/plugins) [(пример)](/docs/4.x/directory-structure/app/plugins#vue-plugins).
+- [`directive()`](https://vuejs.org/api/application#app-directive) — регистрация глобальной директивы или получение уже зарегистрированной [(пример)](/docs/directory-structure/app/plugins#vue-directives).
+- [`use()`](https://vuejs.org/api/application#app-use) — установка [плагина Vue](https://vuejs.org/guide/reusability/plugins) [(пример)](/docs/directory-structure/app/plugins#vue-plugins).
 
 :read-more{icon="i-simple-icons-vuedotjs" to="https://vuejs.org/api/application.html#application-api"}
 
@@ -95,7 +95,7 @@ await nuxtApp.callHook('my-plugin:init')
 
 Через `ssrContext` доступны:
 - `url` (string) — URL текущего запроса.
-- `event` ([h3](https://github.com/h3js/h3)) — объект запроса и ответа текущего маршрута.
+- `event` ([`NuxtRequestEvent`](/docs/api/server/handlers#nuxtrequestevent)) — доступ к запросу и ответу текущего маршрута. Код, который должен работать с любым серверным сборщиком, читает только члены [`RequestEvent`](/docs/api/server/handlers#requestevent).
 - `payload` (object) — объект payload NuxtApp.
 
 ### `payload`
@@ -103,7 +103,7 @@ await nuxtApp.callHook('my-plugin:init')
 `payload` передаёт данные и состояние с сервера на клиент. На клиенте после передачи доступны:
 
 - `serverRendered` (boolean) — ответ отрендерен на сервере.
-- `data` (object) — данные, полученные через [`useFetch`](/docs/4.x/api/composables/use-fetch) или [`useAsyncData`](/docs/4.x/api/composables/use-async-data), доступны в `payload.data`. Они кэшируются и предотвращают повторную загрузку при одинаковых запросах.
+- `data` (object) — данные, полученные через [`useFetch`](/docs/api/composables/use-fetch) или [`useAsyncData`](/docs/api/composables/use-async-data), доступны в `payload.data`. Они кэшируются и предотвращают повторную загрузку при одинаковых запросах.
 
   ::code-group
   ```vue [app/app.vue]
@@ -118,11 +118,11 @@ await nuxtApp.callHook('my-plugin:init')
   ```
   ::
 
-  После загрузки `count` через [`useAsyncData`](/docs/4.x/api/composables/use-async-data) в `payload.data` будет запись `{ count: 1 }`.
+  После загрузки `count` через [`useAsyncData`](/docs/api/composables/use-async-data) в `payload.data` будет запись `{ count: 1 }`.
 
-  Тот же `payload.data` доступен на сервере через [`ssrContext`](/docs/4.x/api/composables/use-nuxt-app#ssrcontext).
+  Тот же `payload.data` доступен на сервере через [`ssrContext`](/docs/api/composables/use-nuxt-app#ssrcontext).
 
-- `state` (object) — общее состояние, заданное композаблом [`useState`](/docs/4.x/api/composables/use-state), доступно в `payload.state.[имя-состояния]`.
+- `state` (object) — общее состояние, заданное композаблом [`useState`](/docs/api/composables/use-state), доступно в `payload.state.[имя-состояния]`.
 
   ```ts [app/plugins/my-plugin.ts]
   export const useColor = () => useState<string>('color', () => 'pink')
@@ -266,7 +266,7 @@ Vue восстанавливает контекст только в `<script set
 Нативный async-контекст сейчас работает в Bun и Node.
 ::
 
-:read-more{to="/docs/4.x/guide/going-further/experimental-features#asynccontext"}
+:read-more{to="/docs/guide/going-further/experimental-features#asynccontext"}
 
 ## tryUseNuxtApp :badge[v3.10]{color="info" size="xs" class="align-middle"}
 

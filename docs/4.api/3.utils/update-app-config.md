@@ -25,4 +25,4 @@ updateAppConfig(newAppConfig)
 console.log(appConfig) // { foo: 'baz' }
 ```
 
-:read-more{to="/docs/4.x/directory-structure/app/app-config"}
+:read-more{to="/docs/directory-structure/app/app-config"}

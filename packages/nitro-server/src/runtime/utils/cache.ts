@@ -1,14 +1,10 @@
 import { AsyncLocalStorage } from 'node:async_hooks'
 import type { Storage } from 'unstorage'
-import { useStorage } from 'nitro/storage'
-import { NUXT_RUNTIME_PAYLOAD_EXTRACTION, NUXT_SHARED_DATA } from '#internal/nuxt/nitro-config.mjs'
+import { useKV } from 'nitro/kv'
+import { NUXT_SHARED_DATA } from '#internal/nuxt/nitro-config.mjs'
+import type { CachedResponse } from 'nuxt/internal/renderer/runtime'
 
-export interface CachedResponse {
-  body: string
-  status: number
-  statusText: string
-  headers: Record<string, string>
-}
+export type { CachedResponse }
 
 /**
  * Stack of URLs currently rendering in the active async context (oldest first).
@@ -16,11 +12,11 @@ export interface CachedResponse {
  */
 export const prerenderRenderingURLs: AsyncLocalStorage<readonly string[]> | null = import.meta.prerender ? new AsyncLocalStorage() : null
 
+// Prerender-only: a runtime payload cache would be keyed by path alone (no
+// cookie/authorization/`cache.varies` dimension) and leak one principal's SSR data to others.
 export const payloadCache: Storage<CachedResponse> | null = import.meta.prerender
-  ? useStorage<CachedResponse>('internal:nuxt:prerender:payload')
-  : NUXT_RUNTIME_PAYLOAD_EXTRACTION
-    ? useStorage<CachedResponse>('cache:nuxt:payload')
-    : null
+  ? useKV<CachedResponse>('internal:nuxt:prerender:payload')
+  : null
 export const sharedPrerenderPromises: Map<string, Promise<any>> | null = import.meta.prerender && NUXT_SHARED_DATA ? new Map<string, Promise<any>>() : null
 
 const sharedPrerenderKeys = new Set<string>()
@@ -44,7 +40,7 @@ export const sharedPrerenderCache: SharedPrerenderCache | null = import.meta.pre
         if (currentChain?.length && setChain?.length && setChain.some(url => currentChain.includes(url))) {
           return
         }
-        return sharedPrerenderPromises!.get(key) ?? useStorage('internal:nuxt:prerender:shared').getItem(key) as Promise<T>
+        return sharedPrerenderPromises!.get(key) ?? useKV('internal:nuxt:prerender:shared').getItem(key) as Promise<T>
       },
       async set<T> (key: string, value: Promise<T>): Promise<void> {
         sharedPrerenderKeys.add(key)
@@ -55,9 +51,10 @@ export const sharedPrerenderCache: SharedPrerenderCache | null = import.meta.pre
         }
         try {
           const resolved = await value
-          await useStorage('internal:nuxt:prerender:shared').setItem(key, resolved as any)
+          await useKV('internal:nuxt:prerender:shared').setItem(key, resolved as any)
         } catch {
           // Rejections propagate through the original promise; only resolved values are persisted.
+          sharedPrerenderKeys.delete(key)
         } finally {
           sharedPrerenderPromises!.delete(key)
           sharedPrerenderChains?.delete(key)

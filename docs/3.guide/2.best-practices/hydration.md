@@ -47,7 +47,7 @@ const userTheme = localStorage.getItem('theme') || 'light'
 </script>
 ```
 
-**Решение**: используйте [`useCookie`](/docs/4.x/api/composables/use-cookie):
+**Решение**: используйте [`useCookie`](/docs/api/composables/use-cookie):
 
 ```html
 <template>
@@ -144,7 +144,7 @@ const greeting = hour < 12 ? 'Доброе утро' : 'Добрый день'
 </script>
 ```
 
-**Решение**: компонент [`NuxtTime`](/docs/4.x/api/components/nuxt-time) или обработка на клиенте:
+**Решение**: компонент [`NuxtTime`](/docs/api/components/nuxt-time) или обработка на клиенте:
 
 ```html
 <template>
@@ -176,10 +176,30 @@ onMounted(() => {
 </script>
 ```
 
+### Номера телефонов в iOS Safari
+
+**Проблема**: iOS Safari распознаёт номера телефонов (а также даты, адреса и email) в отрендеренном тексте и оборачивает их в ссылки. Это меняет DOM до того, как Vue его гидрирует, и вызывает рассинхрон гидрации только в iOS.
+
+**Решение**: отключите распознавание meta-тегом `format-detection` в `nuxt.config`:
+
+```ts [nuxt.config.ts]
+export default defineNuxtConfig({
+  app: {
+    head: {
+      meta: [
+        { name: 'format-detection', content: 'telephone=no, date=no, email=no, address=no' },
+      ],
+    },
+  },
+})
+```
+
+Чтобы номер телефона оставался кликабельным, оберните его в элемент `<a href="tel:...">`, чтобы ссылка была частью серверного HTML.
+
 ## Кратко
 
-1. **Используйте композаблы, совместимые с SSR**: [`useFetch`](/docs/4.x/api/composables/use-fetch), [`useAsyncData`](/docs/4.x/api/composables/use-async-data), [`useState`](/docs/4.x/api/composables/use-state)
-2. **Оборачивайте код только для клиента**: компонент [`ClientOnly`](/docs/4.x/api/components/client-only) для контента, зависящего от браузера
+1. **Используйте композаблы, совместимые с SSR**: [`useFetch`](/docs/api/composables/use-fetch), [`useAsyncData`](/docs/api/composables/use-async-data), [`useState`](/docs/api/composables/use-state)
+2. **Оборачивайте код только для клиента**: компонент [`ClientOnly`](/docs/api/components/client-only) для контента, зависящего от браузера
 3. **Одинаковые источники данных**: данные на сервере и клиенте должны совпадать
 4. **Без побочных эффектов в setup**: переносите код, зависящий от браузера, в `onMounted`
 

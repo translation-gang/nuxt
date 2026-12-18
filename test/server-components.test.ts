@@ -1,16 +1,19 @@
-import { fileURLToPath } from 'node:url'
+import { connect } from 'node:net'
 import { describe, expect, it } from 'vitest'
 import { withQuery } from 'ufo'
-import { isWindows } from 'std-env'
 import { normalize } from 'pathe'
-import { $fetch, fetch, setup, startServer } from '@nuxt/test-utils/e2e'
+import { isWindows } from 'std-env'
+import { $fetch, fetch, startServer, url } from '@nuxt/test-utils/e2e'
 import type { NuxtIslandResponse } from 'nuxt/app'
 import { getIslandHash, serializeIslandProps } from '../packages/nuxt/src/app/island-hash'
+import { MAX_VFOR_LENGTH } from '../packages/nuxt/src/app/components/vfor'
+import { MAX_ISLAND_BODY_BYTES, MAX_ISLAND_DRAIN_BYTES } from '../packages/nitro-server/src/runtime/utils/island-props'
 
-import { builder, isDev, isWebpack } from './matrix'
-import { renderPage } from './utils'
+import { isDev, isWebpack, runsOnceInMatrix as once, runsOncePerBuildInMatrix as oncePerBuild, runsOncePerEnvInMatrix as oncePerEnv } from './matrix'
+import { fixturePath, renderPage, setupFixture } from './utils'
 
-const itFailsIf = (condition: boolean) => condition ? it.fails : it
+/** Per-step cap under the fixture projects' `testTimeout` (20s, 60s on Windows), so a stalled wait names the step that stalled. */
+const STEP_TIMEOUT = isWindows ? 45_000 : 15_000
 
 function islandURL (name: string, opts: { props?: Record<string, any>, context?: Record<string, any> } = {}) {
   const serializedProps = serializeIslandProps(opts.props)
@@ -21,12 +24,8 @@ function islandURL (name: string, opts: { props?: Record<string, any>, context?:
   return withQuery(`/__nuxt_island/${name}_${hashId}.json`, query)
 }
 
-await setup({
-  rootDir: fileURLToPath(new URL('./fixtures/server-components', import.meta.url)),
-  dev: isDev,
-  server: true,
+await setupFixture('server-components', oncePerBuild || oncePerEnv, {
   browser: true,
-  setupTimeout: (isWindows ? 360 : 120) * 1000,
   nuxtConfig: {
     hooks: {
       'modules:done' () {
@@ -41,8 +40,8 @@ await setup({
   },
 })
 
-describe('server components/islands', () => {
-  itFailsIf(builder === 'webpack' && isDev)('/islands', async () => {
+describe.skipIf(!oncePerBuild)('server components/islands', () => {
+  it('/islands', async () => {
     const { page } = await renderPage('/islands')
     const islandRequest = page.waitForResponse(response => response.url().includes('/__nuxt_island/') && response.status() === 200)
     await page.locator('#increase-pure-component').click()
@@ -93,7 +92,7 @@ describe('server components/islands', () => {
     await page.close()
   })
 
-  itFailsIf(builder === 'webpack' && isDev)('lazy server components', async () => {
+  it('lazy server components', async () => {
     const { page, consoleLogs } = await renderPage('/server-components/lazy/start')
 
     await page.getByText('Go to page with lazy server component').click()
@@ -103,13 +102,9 @@ describe('server components/islands', () => {
     expect(text).not.toContain('async component that was very long')
     expect(text).toContain('Loading server component')
 
-    // Wait for all pending micro ticks to be cleared
-    // await page.waitForLoadState('networkidle')
-    // await page.evaluate(() => new Promise(resolve => setTimeout(resolve, 10)))
     await page.waitForFunction(() => (document.querySelector('#no-fallback') as HTMLElement)?.innerText?.includes('async component'))
     await page.waitForFunction(() => (document.querySelector('#fallback') as HTMLElement)?.innerText?.includes('async component'))
 
-    // test navigating back and forth for lazy <ServerWithClient> component (should not trigger any issue)
     await page.goBack({ waitUntil: 'networkidle' })
     await page.getByText('Go to page with lazy server component').click()
     await page.waitForLoadState('networkidle')
@@ -119,8 +114,7 @@ describe('server components/islands', () => {
     await page.close()
   })
 
-  it('should not preload ComponentWithRef', async () => {
-    // should not add <ComponentWithRef> to the modulepreload list since it is used only server side
+  it('should not preload a component only used by a server component', async () => {
     const { page } = await renderPage('/islands')
     const links = await page.locator('link').all()
     for (const link of links) {
@@ -132,7 +126,7 @@ describe('server components/islands', () => {
     await page.close()
   })
 
-  itFailsIf(builder === 'webpack' && isDev)('non-lazy server components', async () => {
+  it('non-lazy server components', async () => {
     const { page } = await renderPage('/server-components/lazy/start')
     await page.waitForLoadState('networkidle')
     await page.getByText('Go to page without lazy server component').click()
@@ -146,9 +140,6 @@ describe('server components/islands', () => {
     }
     expect(text).toContain('async component that was very long')
 
-    // Wait for all pending micro ticks to be cleared
-    // await page.waitForLoadState('networkidle')
-    // await page.evaluate(() => new Promise(resolve => setTimeout(resolve, 10)))
     await page.waitForFunction(() => (document.querySelector('#no-fallback') as HTMLElement)?.innerText?.includes('async component'))
     await page.waitForFunction(() => (document.querySelector('#fallback') as HTMLElement)?.innerText?.includes('async component'))
 
@@ -157,26 +148,85 @@ describe('server components/islands', () => {
 
   it('/server-page', async () => {
     const html = await $fetch<string>('/server-page')
-    // test island head
+    expect(html.match(/Hello this is a server page/g)).toHaveLength(1)
     expect(html).toContain('<meta name="author" content="Nuxt">')
     expect(html).toContain('plugin-style')
-    // #34482 - title should be composed with titleTemplate
+    // https://github.com/nuxt/nuxt/issues/34482
     expect(html).toContain('<title>Server Page - Fixture</title>')
+    expect(html).toContain('data-internal')
+
+    const clientPageHtml = await $fetch<string>('/')
+    expect(clientPageHtml).not.toContain('data-internal')
   })
 
-  itFailsIf(builder === 'webpack' && isDev)('/server-page - should preserve title after hydration', async () => {
+  it('/server-page - should preserve title after hydration', async () => {
     const { page } = await renderPage('/server-page')
     await page.waitForLoadState('networkidle')
     expect(await page.title()).toBe('Server Page - Fixture')
     await page.close()
   })
 
-  itFailsIf(builder === 'webpack' && isDev)('/server-page - client side navigation', async () => {
+  it('/server-page - client side navigation', async () => {
     const { page } = await renderPage('/')
     await page.getByText('to server page').click()
     await page.waitForLoadState('networkidle')
 
     expect(await page.innerHTML('head')).toContain('<meta name="author" content="Nuxt">')
+    await page.close()
+  })
+
+  it('/server-page - links inside islands use client-side navigation', async () => {
+    const { page } = await renderPage('/server-page')
+    await page.evaluate(() => { (window as any).__islandNavMarker = true })
+
+    await page.click('#island-link-server-page')
+    await page.locator('#server-page-with-nuxtpage').waitFor()
+    expect(page.url()).toContain('/server-page-with-nuxtpage')
+    expect(await page.evaluate(() => (window as any).__islandNavMarker)).toBe(true)
+
+    await page.goBack()
+    await page.locator('#island-link-home').waitFor()
+    await page.click('#island-link-home')
+    await page.locator('#islands').waitFor()
+    expect(await page.evaluate(() => (window as any).__islandNavMarker)).toBe(true)
+
+    await page.close()
+  })
+
+  it('/server-page - island links are prefetched when visible', async () => {
+    const { page } = await renderPage('/server-page')
+    await page.waitForFunction(() => (window as any).__prefetchedLinks?.includes('/server-page-with-nuxtpage'))
+    await page.close()
+  })
+
+  it('/server-page - island links with `replace` do not add a history entry', async () => {
+    const { page } = await renderPage('/')
+    await page.getByText('to server page').click()
+    await page.locator('#island-link-replace').waitFor()
+    await page.click('#island-link-replace')
+    await page.locator('#server-page-with-nuxtpage').waitFor()
+
+    await page.goBack()
+    await page.locator('#islands').waitFor()
+    expect(page.url().endsWith('/')).toBe(true)
+
+    await page.close()
+  })
+
+  it('/server-page - island response is prefetched by NuxtLink', async () => {
+    const { page, requests } = await renderPage('/')
+    await page.waitForLoadState('networkidle')
+
+    const isServerPageIsland = (req: string) => /^\/__nuxt_island\/page_server-page_/.test(req)
+
+    // in dev, links do not prefetch their pages, so the island is fetched on navigation
+    expect(requests.some(isServerPageIsland)).toBe(!isDev)
+    requests.length = 0
+
+    await page.getByText('to server page').click()
+    await page.waitForFunction(() => !!document.head.querySelector('meta[name="author"][content="Nuxt"]'))
+
+    expect(requests.some(isServerPageIsland)).toBe(isDev)
     await page.close()
   })
 
@@ -187,22 +237,64 @@ describe('server components/islands', () => {
     expect(html).toContain('Child body')
   })
 
+  it('/server-page-with-nuxtpage/server-child renders a nested .server.vue child under a .server.vue parent', async () => {
+    const res = await fetch('/server-page-with-nuxtpage/server-child')
+    expect(res.status).toBe(200)
+    const html = await res.text()
+    expect(html).toContain('id="server-page-with-nuxtpage"')
+    expect(html).toContain('id="server-page-with-nuxtpage-server-child"')
+    expect(html).toContain('Nested server child body')
+  })
+
   it('/server-page-with-nuxtpage renders the parent without recursing into itself', async () => {
     const html = await $fetch<string>('/server-page-with-nuxtpage')
     expect(html).toContain('id="server-page-with-nuxtpage"')
     expect(html).toContain('Parent body')
   })
+
+  it('/nested-server-page/child renders a nested .server.vue child page', async () => {
+    const res = await fetch('/nested-server-page/child')
+    expect(res.status).toBe(200)
+    const html = await res.text()
+    expect(html).toContain('id="nested-server-page-parent"')
+    expect(html).toContain('id="nested-server-page-child"')
+    expect(html).toContain('Nested server child')
+  })
+
+  // https://github.com/nuxt/nuxt/issues/31510
+  it.skipIf(isWebpack)('applies scoped styles to server component slots', async () => {
+    const { page } = await renderPage('/slotted-styles')
+
+    try {
+      const slotted = page.locator('#slotted-style-in-server')
+      expect(await slotted.count()).toBe(1)
+
+      const slottedStyles = await slotted.evaluate((element) => {
+        const scopeIds = element.getAttributeNames().filter(attribute => attribute.startsWith('data-v-'))
+        return {
+          backgroundColor: getComputedStyle(element).backgroundColor,
+          color: getComputedStyle(element).color,
+          hasParentScopeId: scopeIds.some(attribute => !attribute.endsWith('-s')),
+          hasSlottedScopeId: scopeIds.some(attribute => attribute.endsWith('-s')),
+        }
+      })
+      expect(slottedStyles).toEqual({
+        backgroundColor: 'rgb(4, 5, 6)',
+        color: 'rgb(1, 2, 3)',
+        hasParentScopeId: true,
+        hasSlottedScopeId: true,
+      })
+    } finally {
+      await page.close()
+    }
+  })
 })
 
 describe('component islands', () => {
-  it('renders components with route', async () => {
+  it.skipIf(!once)('renders components with route', async () => {
     const result = await $fetch<NuxtIslandResponse>(islandURL('RouteComponent', { context: { url: '/foo' } }))
 
     result.html = result.html.replace(/ data-island-uid="[^"]*"/g, '')
-    if (isDev) {
-      result.head.link = result.head.link?.filter(l => typeof l.href !== 'string' || (!l.href.includes('_nuxt/components/islands/RouteComponent') && !l.href.includes('PureComponent') /* TODO: fix dev bug triggered by previous fetch of /islands */))
-    }
-
     result.head.link ||= []
     result.head.style ||= []
     delete result.id
@@ -219,12 +311,8 @@ describe('component islands', () => {
     `)
   })
 
-  itFailsIf(builder === 'webpack' && isDev)('render async component', async () => {
+  it.skipIf(!oncePerBuild)('render async component', async () => {
     const result = await $fetch<NuxtIslandResponse>(islandURL('LongAsyncComponent', { props: { count: 3 } }))
-    if (isDev) {
-      result.head.link = result.head.link?.filter(l => typeof l.href !== 'string' || (!l.href.includes('_nuxt/components/islands/LongAsyncComponent') && !l.href.includes('PureComponent') /* TODO: fix dev bug triggered by previous fetch of /islands */))
-    }
-
     result.head.link ||= []
     result.head.style ||= []
     result.html = result.html.replaceAll(/ (?:data-island-uid|data-island-component)="[^"]*"/g, '')
@@ -255,13 +343,13 @@ describe('component islands', () => {
             "fallback": "<!--teleport start anchor--><!--[--><div style="display:contents;"><div> fallback slot -- index: 0</div></div><div style="display:contents;"><div> fallback slot -- index: 1</div></div><div style="display:contents;"><div> fallback slot -- index: 2</div></div><!--]--><!--teleport anchor-->",
             "props": [
               {
-                "t": 0,
-              },
-              {
                 "t": 1,
               },
               {
                 "t": 2,
+              },
+              {
+                "t": 3,
               },
             ],
           },
@@ -277,12 +365,8 @@ describe('component islands', () => {
     `)
   })
 
-  itFailsIf(builder === 'webpack' && isDev)('render .server async component', async () => {
+  it.skipIf(!oncePerBuild)('render .server async component', async () => {
     const result = await $fetch<NuxtIslandResponse>(islandURL('AsyncServerComponent', { props: { count: 2 } }))
-    if (isDev) {
-      result.head.link = result.head.link?.filter(l => typeof l.href === 'string' && !l.href.includes('PureComponent') /* TODO: fix dev bug triggered by previous fetch of /islands */ && (!l.href.startsWith('_nuxt/components/islands/') || l.href.includes('AsyncServerComponent')))
-    }
-
     result.head.link ||= []
     result.head.style ||= []
     result.props = {}
@@ -306,15 +390,8 @@ describe('component islands', () => {
   })
 
   if (!isWebpack) {
-    it('render server component with selective client hydration', async () => {
+    it.skipIf(!oncePerBuild)('render server component with selective client hydration', async () => {
       const result = await $fetch<NuxtIslandResponse>(islandURL('ServerWithClient'))
-      if (isDev) {
-        result.head.link = result.head.link?.filter(l => typeof l.href !== 'string' || (!l.href.includes('_nuxt/components/islands/LongAsyncComponent') && !l.href.includes('PureComponent') /* TODO: fix dev bug triggered by previous fetch of /islands */))
-
-        if (!result.head.link) {
-          delete result.head.link
-        }
-      }
       const { components } = result
       result.components = {}
       result.slots = {}
@@ -347,7 +424,7 @@ describe('component islands', () => {
     })
   }
 
-  itFailsIf(isWebpack && isDev)('renders pure components', async () => {
+  it.skipIf(!oncePerBuild)('renders pure components', async () => {
     const result = await $fetch<NuxtIslandResponse>(islandURL('PureComponent', {
       props: {
         bool: false,
@@ -359,7 +436,7 @@ describe('component islands', () => {
     result.html = result.html.replace(/ data-island-uid="[^"]*"/g, '')
 
     if (isDev) {
-      const fixtureDir = normalize(fileURLToPath(new URL('./fixtures/server-components', import.meta.url)))
+      const fixtureDir = normalize(fixturePath('server-components'))
       for (const key in result.head) {
         if (key === 'link') {
           result.head[key] = result.head[key]?.map((h) => {
@@ -380,10 +457,12 @@ describe('component islands', () => {
           ],
         }
       `)
+    } else if (isWebpack) {
+      // island CSS is delivered by the vite dev server module graph, which webpack/rspack have no
+      // equivalent for in dev: https://github.com/nuxt/nuxt/issues/35573
+      expect(result.head.link).toBeUndefined()
+      expect(result.head.style).toBeUndefined()
     } else {
-      // TODO: resolve dev bug triggered by earlier fetch of /vueuse-head page
-      // https://github.com/nuxt/nuxt/blob/main/packages/nuxt/src/core/runtime/nitro/handlers/renderer.ts#L139
-      result.head.link = result.head.link?.filter(l => typeof l.href !== 'string' || !l.href.includes('SharedComponent'))
       if (result.head.link?.[0]?.href) {
         result.head.link[0].href = result.head.link[0].href.replace(/scoped=[^?&]+/, 'scoped=xxxxx')
       }
@@ -392,7 +471,7 @@ describe('component islands', () => {
         {
           "link": [
             {
-              "crossorigin": "",
+              "crossorigin": true,
               "href": "/_nuxt/components/islands/PureComponent.vue?vue&type=style&index=0&scoped=xxxxx&lang.css",
               "rel": "stylesheet",
             },
@@ -415,43 +494,44 @@ describe('component islands', () => {
     `)
   })
 
-  itFailsIf(builder === 'webpack' && isDev)('test client-side navigation', async () => {
+  it.skipIf(!oncePerBuild)('test client-side navigation', async () => {
     const { page } = await renderPage('/')
-    await page.click('#islands')
-    await page.waitForFunction(() => window.useNuxtApp?.()._route.fullPath === '/islands')
+    await page.click('#islands', { timeout: STEP_TIMEOUT })
+    await page.waitForFunction(() => window.useNuxtApp?.()._route.fullPath === '/islands', undefined, { timeout: STEP_TIMEOUT })
 
-    await page.locator('#increase-pure-component').click()
-    await page.waitForResponse(response => response.url().includes('/__nuxt_island/') && response.status() === 200)
+    const islandRequest = page.waitForResponse(response => response.url().includes('/__nuxt_island/') && response.status() === 200, { timeout: STEP_TIMEOUT })
+    await page.locator('#increase-pure-component').click({ timeout: STEP_TIMEOUT })
+    await islandRequest
 
-    await page.locator('#slot-in-server').getByText('Slot with in .server component').waitFor()
-    await page.locator('#test-slot').getByText('Slot with name test').waitFor()
+    await page.locator('#slot-in-server').getByText('Slot with in .server component').waitFor({ timeout: STEP_TIMEOUT })
+    await page.locator('#test-slot').getByText('Slot with name test').waitFor({ timeout: STEP_TIMEOUT })
 
     // test islands update
     expect(await page.locator('.box').first().innerHTML()).toContain('"number": 101,')
     const islandRequests = [
-      page.waitForResponse(response => response.url().includes('/__nuxt_island/LongAsyncComponent') && response.status() === 200),
-      page.waitForResponse(response => response.url().includes('/__nuxt_island/AsyncServerComponent') && response.status() === 200),
+      page.waitForResponse(response => response.url().includes('/__nuxt_island/LongAsyncComponent') && response.status() === 200, { timeout: STEP_TIMEOUT }),
+      page.waitForResponse(response => response.url().includes('/__nuxt_island/AsyncServerComponent') && response.status() === 200, { timeout: STEP_TIMEOUT }),
     ]
-    await page.locator('#update-server-components').click()
+    await page.locator('#update-server-components').click({ timeout: STEP_TIMEOUT })
     await Promise.all(islandRequests)
 
-    await page.locator('#long-async-component-count').getByText('1').waitFor()
+    await page.locator('#long-async-component-count').getByText('1').waitFor({ timeout: STEP_TIMEOUT })
 
     // test islands slots interactivity
-    await page.locator('#first-sugar-counter button').click()
+    await page.locator('#first-sugar-counter button').click({ timeout: STEP_TIMEOUT })
     expect(await page.locator('#first-sugar-counter').innerHTML()).toContain('Sugar Counter 13')
 
     if (!isWebpack) {
       // test client component interactivity
       expect(await page.locator('.interactive-component-wrapper').innerHTML()).toContain('Sugar Counter 12')
-      await page.locator('.interactive-component-wrapper button').click()
+      await page.locator('.interactive-component-wrapper button').click({ timeout: STEP_TIMEOUT })
       expect(await page.locator('.interactive-component-wrapper').innerHTML()).toContain('Sugar Counter 13')
     }
 
     await page.close()
   })
 
-  it.skipIf(isDev)('should not render an error when having a baseURL', async () => {
+  it.skipIf(!oncePerEnv || isDev)('should not render an error when having a baseURL', async () => {
     await startServer({
       env: {
         NUXT_APP_BASE_URL: '/foo/',
@@ -464,7 +544,7 @@ describe('component islands', () => {
     await startServer()
   })
 
-  it('render island page', async () => {
+  it.skipIf(!oncePerBuild)('render island page', async () => {
     const { page } = await renderPage('/')
 
     const islandPageRequest = page.waitForRequest((req) => {
@@ -473,51 +553,65 @@ describe('component islands', () => {
     await page.getByText('to server page').click()
     await islandPageRequest
     await page.locator('#server-page').waitFor()
+    await page.close()
   })
 
-  it('should show error on 404 error for server pages during client navigation', async () => {
+  it.skipIf(!once)('should render an island shared by prerendered pages only once', async () => {
+    const [a, b] = await Promise.all([
+      $fetch<string>('/prerender/island-a'),
+      $fetch<string>('/prerender/island-b'),
+    ])
+    const renderId = (html: string) => html.match(/id="prerender-dedupe"[^>]*>([^<]*)</)?.[1]?.trim()
+
+    expect(renderId(a)).toBeTruthy()
+    expect(renderId(a)).toBe(renderId(b))
+  })
+
+  it.skipIf(!oncePerEnv)('maps a nuxt error thrown inside an island to its HTTP status', async () => {
+    const res = await fetch(islandURL('ThrowingComponent'))
+    expect(res.status).toBe(404)
+    expect(await res.json()).toMatchObject({
+      status: 404,
+      statusText: 'Island not found',
+      message: 'Island not found',
+    })
+  })
+
+  it.skipIf(!oncePerEnv)('should show error on 404 error for server pages during client navigation', async () => {
     const { page } = await renderPage('/')
     await page.click('[href="/server-components/lost-page"]')
     await page.getByText('This is the error page').waitFor()
+    await page.close()
   })
 })
 
-describe('hash binding', () => {
-  it('accepts a request whose URL hash matches the props', async () => {
-    const res = await fetch(islandURL('PureComponent', {
-      props: { bool: false, number: 1, str: 's', obj: {} },
-    }))
-    expect(res.status).toBe(200)
+const pureProps = { bool: false, number: 1, str: 's', obj: {} }
+
+function islandURLWithHash (props: string, hashedProps: Record<string, unknown> | string = props, name = 'PureComponent') {
+  return withQuery(`/__nuxt_island/${name}_${getIslandHash({ name, props: hashedProps })}.json`, { props })
+}
+
+describe.skipIf(!oncePerEnv)('hash binding', () => {
+  it.each([
+    ['props matching the hash', islandURL('PureComponent', { props: pureProps })],
+    ['props that change during JSON serialization', islandURL('PureComponent', { props: { ...pureProps, obj: { optional: undefined, callback: () => {}, items: [undefined] } } })],
+    // external island clients such as `@nuxtjs/og-image` send `JSON.stringify(props)`
+    ['props serialized by an external client', islandURLWithHash(JSON.stringify(pureProps))],
+  ])('accepts a request with %s', async (_, url) => {
+    expect((await fetch(url)).status).toBe(200)
   })
 
-  it('accepts props that change during JSON serialization', async () => {
-    const res = await fetch(islandURL('PureComponent', {
-      props: {
-        bool: false,
-        number: 1,
-        str: 's',
-        obj: { optional: undefined, callback: () => {}, items: [undefined] },
-      },
-    }))
-    expect(res.status).toBe(200)
-  })
-
-  // External island clients (e.g. `@nuxtjs/og-image`) build the URL hash from the props object
-  // and send `JSON.stringify(props)`. `getIslandHash` over the serialized string and the
-  // client's object hash converge (asserted in island-hash.test.ts); here we send the raw
-  // `JSON.stringify(props)` the external client emits rather than `serializeIslandProps`.
-  it('accepts a request whose props were serialized by an external client', async () => {
-    const name = 'PureComponent'
-    const props = { bool: false, number: 1, str: 's', obj: {} }
-    const hashId = getIslandHash({ name, props: JSON.stringify(props) })
-    const res = await fetch(withQuery(`/__nuxt_island/${name}_${hashId}.json`, {
-      props: JSON.stringify(props),
-    }))
-    expect(res.status).toBe(200)
+  it.each([
+    ['a fabricated hash', withQuery('/__nuxt_island/PureComponent_deadbeefcafef00d.json', { props: JSON.stringify(pureProps) })],
+    ['no hash segment in the URL', withQuery('/__nuxt_island/PureComponent.json', { props: JSON.stringify(pureProps) })],
+    ['array props whose indexed form matches the hash', islandURLWithHash(JSON.stringify([3, 0, 3]), { 0: 3, 1: 0, 2: 3 })],
+    ['primitive props', islandURLWithHash('false', {})],
+    ['null props', islandURLWithHash('null', {})],
+  ])('rejects a request with %s', async (_, url) => {
+    expect((await fetch(url)).status).toBe(400)
   })
 
   it('rejects a request whose URL hash was computed over different props', async () => {
-    // Compute a valid hash for one set of props, then swap the actual query props.
     const url = islandURL('PureComponent', {
       props: { bool: false, number: 1, str: 's', obj: {} },
     })
@@ -527,23 +621,177 @@ describe('hash binding', () => {
     const res = await fetch(tampered)
     expect(res.status).toBe(400)
   })
+})
 
-  it('rejects a request with a fabricated hash', async () => {
-    const res = await fetch(withQuery('/__nuxt_island/PureComponent_deadbeefcafef00d.json', {
-      props: JSON.stringify({ bool: false, number: 1, str: 's', obj: {} }),
-    }))
+describe.skipIf(!oncePerEnv)('denial-of-service protections', () => {
+  it('rejects an oversized island body before hashing', async () => {
+    const props = JSON.stringify(Object.fromEntries(Array.from({ length: 150_000 }, (_, i) => [`k${i}`, i])))
+    expect(props.length).toBeGreaterThan(MAX_ISLAND_BODY_BYTES)
+    const res = await fetch('/__nuxt_island/PureComponent_deadbeef.json', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ props }),
+    })
+    expect(res.status).toBe(413)
+  })
+
+  it('keeps the connection usable after rejecting an oversized body', async () => {
+    const { hostname, port } = new URL(url('/'))
+    const oversized = 'x'.repeat(MAX_ISLAND_DRAIN_BYTES)
+    const nested = `{"props":${'['.repeat(500)}${']'.repeat(500)}}`
+    const request = (body: string) => [
+      'POST /__nuxt_island/PureComponent_deadbeef.json HTTP/1.1',
+      `Host: ${hostname}:${port}`,
+      'Content-Type: application/json',
+      `Content-Length: ${Buffer.byteLength(body)}`,
+      '',
+      body,
+    ].join('\r\n')
+
+    const statuses = await new Promise<string[]>((resolve, reject) => {
+      const socket = connect(Number(port), hostname)
+      let received = ''
+      socket.on('data', (chunk) => {
+        received += chunk.toString()
+        const statuses = [...received.matchAll(/HTTP\/1\.1 (\d{3}) /g)].map(m => m[1]!)
+        if (statuses.length === 2) {
+          socket.end()
+          resolve(statuses)
+        }
+      })
+      socket.on('error', reject)
+      socket.on('close', () => reject(new Error(`connection closed after: ${received.split('\r\n')[0]}`)))
+      socket.on('connect', () => {
+        socket.write(request(oversized))
+        socket.write(request(nested))
+      })
+    })
+
+    expect(statuses).toEqual(['413', '400'])
+  })
+
+  it('rejects an oversized chunked island body without content-length', async () => {
+    const chunk = JSON.stringify(Object.fromEntries(Array.from({ length: 10_000 }, (_, i) => [`k${i}`, i])))
+    const body = new ReadableStream<Uint8Array>({
+      start (controller) {
+        for (let i = 0; i < 20; i++) {
+          controller.enqueue(new TextEncoder().encode(chunk))
+        }
+        controller.close()
+      },
+    })
+    const res = await fetch('/__nuxt_island/PureComponent_deadbeef.json', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body,
+      // @ts-expect-error `duplex` is required for a streamed request body but missing from the types
+      duplex: 'half',
+    })
+    expect(res.status).toBe(413)
+  })
+
+  it('rejects a deeply nested island body before hashing', async () => {
+    const res = await fetch('/__nuxt_island/PureComponent_deadbeef.json', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: `{"props":${'['.repeat(500)}${']'.repeat(500)}}`,
+    })
     expect(res.status).toBe(400)
   })
 
-  it('rejects a request with no hash segment in the URL', async () => {
-    const res = await fetch(withQuery('/__nuxt_island/PureComponent.json', {
-      props: JSON.stringify({ bool: false, number: 1, str: 's', obj: {} }),
-    }))
-    expect(res.status).toBe(400)
+  it('still accepts a well-formed small island body', async () => {
+    const name = 'PureComponent'
+    const hashId = getIslandHash({ name, props: serializeIslandProps(pureProps) })
+    const res = await fetch(`/__nuxt_island/${name}_${hashId}.json`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ props: serializeIslandProps(pureProps) }),
+    })
+    expect(res.status).toBe(200)
   })
 })
 
-describe('page-island middleware', () => {
+describe.skipIf(!oncePerBuild)('v-for bounds in islands', () => {
+  // Bounds both the plain-element path (`ssrRenderList`, rendered inline into `html`) and the
+  // slot path (`vforToArray`, whose `:props` array and fallback content are teleported into
+  // the slot response rather than the island body).
+  it('bounds plain and slot v-for over a large-integer prop', async () => {
+    const result = await $fetch<NuxtIslandResponse>(islandURL('BoundedVForComponent', { props: { count: 10_000_000 } }))
+    expect(result.html.match(/class="plain-item"/g)?.length ?? 0).toBe(MAX_VFOR_LENGTH)
+    expect(result.slots?.loop?.props?.length ?? 0).toBe(MAX_VFOR_LENGTH)
+    expect(result.slots?.loop?.fallback?.match(/class="slot-item"/g)?.length ?? 0).toBe(MAX_VFOR_LENGTH)
+  })
+
+  it('renders a small v-for prop unchanged', async () => {
+    const result = await $fetch<NuxtIslandResponse>(islandURL('BoundedVForComponent', { props: { count: 3 } }))
+    expect(result.html.match(/class="plain-item"/g)?.length ?? 0).toBe(3)
+    expect(result.slots?.loop?.props?.length ?? 0).toBe(3)
+    expect(result.slots?.loop?.fallback?.match(/class="slot-item"/g)?.length ?? 0).toBe(3)
+  })
+
+  it.each([
+    ['BoundedVForPug', 'pug-item'],
+    ['BoundedVForSrc', 'src-item'],
+    ['BoundedVForSpaced', 'spaced-item'],
+    ['BoundedVForForwarded', 'row-item'],
+  ])('bounds a large-integer v-for in %s', async (name, className) => {
+    const result = await $fetch<NuxtIslandResponse>(islandURL(name, { props: { count: 10_000_000 } }))
+    expect(result.html.match(new RegExp(`class="${className}"`, 'g'))?.length ?? 0).toBe(MAX_VFOR_LENGTH)
+  })
+
+  it('does not bound a large-integer v-for outside island renders', async () => {
+    const html = await $fetch<string>(`/row-list?rows=${MAX_VFOR_LENGTH + 1}`)
+    expect(html.match(/class="row-item"/g)?.length ?? 0).toBe(MAX_VFOR_LENGTH + 1)
+  })
+})
+
+describe.skipIf(!once)('hash/render input alignment', () => {
+  it('ignores data-v-* props so the same hashId yields identical HTML', async () => {
+    const plain = await $fetch<NuxtIslandResponse>(islandURLWithHash(JSON.stringify(pureProps), serializeIslandProps(pureProps)))
+    const withScopeMarkers = await $fetch<NuxtIslandResponse>(islandURLWithHash(JSON.stringify({ ...pureProps, 'data-v-abc123': '', 'data-v-def456': '' }), serializeIslandProps(pureProps)))
+
+    expect(withScopeMarkers.html).not.toContain('data-v-abc123')
+    expect(withScopeMarkers.html).toBe(plain.html)
+  })
+})
+
+describe.skipIf(!oncePerEnv)('reserved island prop keys', () => {
+  // Without `vue.runtimeCompiler` a `template` value is inert, so data that merely contains
+  // that key (e.g. CMS content) must still render.
+  it('allows a nested template key when the runtime compiler is disabled', async () => {
+    const props = { content: { template: 'blog' } }
+    const result = await $fetch<NuxtIslandResponse>(islandURL('PureComponent', { props }))
+    expect(result.html).toBeTruthy()
+  })
+
+  it('rejects a top-level `as` prop the island does not declare', async () => {
+    const res = await fetch(islandURL('PureComponent', { props: { as: 'iframe' } }))
+    expect(res.status).toBe(400)
+    // the reason is fixed, so a caller cannot probe which islands declare which props
+    const body = await res.text()
+    expect(body).toContain('Invalid island request props')
+    expect(body).not.toContain('declare')
+  })
+
+  it('rejects a top-level `hasOwnProperty` prop and keeps rendering attributes afterwards', async () => {
+    for (const name of ['CustomElementRoot', 'ForwardedAttrsRoot']) {
+      for (const key of ['hasOwnProperty', '^hasOwnProperty']) {
+        const res = await fetch(islandURL(name, { props: { [key]: 'x' } }))
+        expect(res.status).toBe(400)
+      }
+    }
+
+    const result = await $fetch<NuxtIslandResponse>(islandURL('CustomElementRoot', { props: { title: 'ok' } }))
+    expect(result.html).toContain('title="ok"')
+  })
+
+  it('renders a top-level `as` prop the island declares', async () => {
+    const result = await $fetch<NuxtIslandResponse>(islandURL('AsPropComponent', { props: { as: 'section' } }))
+    expect(result.html).toContain('as: section')
+  })
+})
+
+describe.skipIf(!oncePerEnv)('page-island middleware', () => {
   it('runs page middleware and honours redirects for `page_*` islands', async () => {
     const res = await fetch(islandURL('page_gated-server-page', {
       context: { url: '/gated-server-page' },
@@ -555,6 +803,16 @@ describe('page-island middleware', () => {
     expect(body).not.toContain('SUPER-SECRET-PAGE-ISLAND-BODY')
     // this asserts the island handler fires `app:rendered` even when middleware short-circuits response
     expect(res.headers.get('set-cookie')).toContain('island-auth-marker=set-from-island-middleware')
+  })
+
+  it('honours `redirect` route rules for `page_*` islands', async () => {
+    const res = await fetch(islandURL('page_redirected-server-page', {
+      context: { url: '/redirected-server-page' },
+    }), { redirect: 'manual' })
+    expect(res.status).toBe(302)
+    expect(res.headers.get('location')).toBe('/server-page')
+    const body = await res.text()
+    expect(body).not.toContain('REDIRECTED-PAGE-ISLAND-BODY')
   })
 
   it('still renders unguarded `page_*` islands', async () => {
@@ -578,7 +836,87 @@ describe('page-island middleware', () => {
   })
 })
 
-describe.skipIf(isDev || isWebpack)('regressions', () => {
+describe.skipIf(!oncePerEnv)('island request headers', () => {
+  it('forwards the page request headers to the island subrequest', async () => {
+    const html = await $fetch<string>('/island-headers', {
+      headers: {
+        cookie: 'session=alice',
+        authorization: 'Bearer alice-token',
+      },
+    })
+
+    expect(html).toContain('<span id="page-cookie">session=alice</span>')
+    expect(html).toContain('<span id="island-cookie">session=alice</span>')
+    expect(html).toContain('<span id="island-authorization">Bearer alice-token</span>')
+  })
+
+  it('does not forward headers from a different request', async () => {
+    const html = await $fetch<string>('/island-headers', { headers: { cookie: 'session=bob' } })
+    expect(html).toContain('<span id="island-cookie">session=bob</span>')
+    expect(html).toContain('<span id="island-authorization">none</span>')
+
+    const anonymous = await $fetch<string>('/island-headers')
+    expect(anonymous).toContain('<span id="island-cookie">none</span>')
+    expect(anonymous).toContain('<span id="island-authorization">none</span>')
+  })
+})
+
+describe.skipIf(!once)('island head', () => {
+  it('applies useHeadSafe rules to the island response', async () => {
+    const result = await $fetch<NuxtIslandResponse>(islandURL('SafeHead'))
+    expect(result.head.meta).toEqual([
+      { name: 'island-trusted-meta', content: 'trusted' },
+      { name: 'island-safe-meta', content: 'safe' },
+    ])
+    expect(result.head.bodyAttrs).toEqual({ class: 'island-safe-body' })
+    expect(JSON.stringify(result.head)).not.toContain('__islandUnsafe')
+  })
+
+  it('keeps island head tags when other entries resolve to no input', async () => {
+    const result = await $fetch<NuxtIslandResponse>(islandURL('EmptyHead'))
+    expect(result.head.link).toEqual([{ rel: 'preconnect', href: 'https://example.com' }])
+  })
+
+  it('resolves useSeoMeta input in the island response', async () => {
+    const result = await $fetch<NuxtIslandResponse>(islandURL('SeoMetaHead'))
+    expect(result.head.meta).toEqual([
+      { name: 'description', content: 'island description' },
+      { property: 'og:image', content: '/island.png' },
+    ])
+  })
+
+  it('applies useHeadSafe rules to island head when server rendering the page', async () => {
+    const html = await $fetch<string>('/island-safe-head')
+    expect(html).toContain('<meta name="island-trusted-meta" content="trusted">')
+    expect(html).toContain('<meta name="island-safe-meta" content="safe">')
+    expect(html).toContain('island-safe-body')
+    expect(html).not.toContain('__islandUnsafe')
+  })
+
+  it('applies useHeadSafe rules to island head after hydration', async () => {
+    const { page } = await renderPage('/island-safe-head')
+    await page.locator('#safe-head-island').waitFor()
+    await page.waitForLoadState('networkidle')
+    expect(await page.evaluate(() => (window as any).__islandUnsafe)).toBeUndefined()
+    expect(await page.locator('body').getAttribute('onload')).toBeNull()
+    expect(await page.locator('body').getAttribute('class')).toContain('island-safe-body')
+    expect(await page.content()).not.toContain('__islandUnsafe')
+    await page.close()
+  })
+
+  it('applies useHeadSafe rules to island head on client-side navigation', async () => {
+    const { page } = await renderPage('/')
+    await page.evaluate(() => (window as any).useNuxtApp?.().$router.push('/island-safe-head'))
+    await page.locator('#safe-head-island').waitFor()
+    await page.waitForFunction(() => document.querySelector('meta[name="island-safe-meta"]'))
+    expect(await page.evaluate(() => (window as any).__islandUnsafe)).toBeUndefined()
+    expect(await page.locator('body').getAttribute('onload')).toBeNull()
+    expect(await page.content()).not.toContain('__islandUnsafe')
+    await page.close()
+  })
+})
+
+describe.skipIf(!oncePerBuild || isDev || isWebpack)('regressions', () => {
   // https://github.com/nuxt/nuxt/issues/26527
   it('renders <Counter nuxt-client /> when nested two levels deep in server components', async () => {
     const { page } = await renderPage('/nested-nuxt-client')
@@ -610,12 +948,7 @@ describe.skipIf(isDev || isWebpack)('regressions', () => {
     await redLocator.waitFor()
     expect(await redLocator.evaluate(el => getComputedStyle(el).backgroundColor)).toBe('rgb(255, 0, 0)')
 
-    // While the leaving page's <Transition> still has its DOM mounted, the
-    // `useHead({ style })` entry registered by red.vue must still be present in
-    // <head> — otherwise the leaving DIV becomes unstyled mid-animation. Sample
-    // the computed background-color across the leave window (rAF) starting from
-    // the click; before the fix unhead's debounced render fires within ~20ms of
-    // click, dropping the style and turning the bg transparent.
+    // sample the leaving page's background on every frame of the leave transition
     await page.evaluate(() => {
       const w = window as unknown as { __samples?: Array<{ bg: string | null, hasLeave: boolean | null }> }
       w.__samples = []

@@ -16,7 +16,7 @@ export default defineNuxtPlugin((nuxtApp) => {
 })
 ```
 
-:read-more{to="/docs/4.x/directory-structure/app/plugins#creating-plugins"}
+:read-more{to="/docs/directory-structure/app/plugins#creating-plugins"}
 
 ## Тип
 

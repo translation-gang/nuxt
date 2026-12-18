@@ -18,7 +18,7 @@ export default defineNuxtRouteMiddleware((to) => {
 })
 ```
 
-## Передача пропсов в макет
+## Передача пропсов в макет :badge[v4.3]{color="info" size="xs" class="align-middle"}
 
 Второй аргумент — объект с пропсами для макета:
 

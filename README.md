@@ -1,4 +1,4 @@
-<a href="https://nuxt.com"><img width="830" height="213" src="./.github/assets/banner.svg" alt="Nuxt banner"></a>
+<a href="https://nuxt.com"><img width="830" height="276" src="./.github/assets/banner.avif" alt="Nuxt banner"></a>
 
 # Nuxt
 
@@ -10,7 +10,6 @@
   <a href="https://nuxt.com"><img src="https://img.shields.io/badge/Nuxt%20Docs-18181B?logo=nuxt" alt="Website"></a>
   <a href="https://chat.nuxt.dev"><img src="https://img.shields.io/badge/Nuxt%20Discord-18181B?logo=discord" alt="Discord"></a>
   <a href="https://securityscorecards.dev/viewer/?uri=github.com/nuxt/nuxt"><img src="https://api.securityscorecards.dev/projects/github.com/nuxt/nuxt/badge" alt="Nuxt openssf scorecard score"></a>
-  <a href="https://deepwiki.com/nuxt/nuxt"><img src="https://deepwiki.com/badge.svg" alt="Ask DeepWiki"></a>
 </p>
 
 Nuxt — свободный фреймворк с интуитивным и расширяемым подходом к созданию типобезопасных, быстрых и готовых к production full-stack приложений и сайтов на Vue.js.
@@ -51,7 +50,7 @@ npm create nuxt@latest <my-project>
 ```
 
 > [!TIP]
-> Также можно использовать [nuxt.new](https://nuxt.new): запуск стартера Nuxt в CodeSandbox, StackBlitz или локально за несколько секунд.
+> Также загляните в [Nuxt Playground](https://play.nuxt.com) или [шаблоны Nuxt](https://nuxt.com/templates) — так вы поднимете проект за пару секунд.
 
 ## <a name="vue-development">💻 Разработка на Vue</a>
 

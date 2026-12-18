@@ -18,7 +18,7 @@ links:
 
 ## Пример
 
-В примере ниже вызывается API через [`useFetch`](/docs/4.x/api/composables/use-fetch) с динамическим параметром страницы `slug` в URL.
+В примере ниже вызывается API через [`useFetch`](/docs/api/composables/use-fetch) с динамическим параметром страницы `slug` в URL.
 
 ```html [~/pages/[slug\\].vue]
 <script setup lang="ts">
@@ -71,7 +71,7 @@ import { useRoute } from '#app'
 То же касается любого компосабла, который внутри использует `useRoute()`.
 ::
 
-::read-more{to="/docs/4.x/directory-structure/app/middleware"}
+::read-more{to="/docs/directory-structure/app/middleware"}
 Подробнее о доступе к маршруту в middleware.
 ::
 

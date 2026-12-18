@@ -8,16 +8,42 @@ links:
     size: xs
 ---
 
-В [контексте Nuxt](/docs/4.x/guide/going-further/nuxt-app#the-nuxt-context) композабл `useRequestEvent` даёт доступ к объекту входящего запроса.
+В [контексте Nuxt](/docs/guide/going-further/nuxt-app#the-nuxt-context) композабл `useRequestEvent` даёт доступ к объекту входящего запроса.
 
 ```ts
 // объект события запроса
 const event = useRequestEvent()
 
-// URL
-const url = event?.path
+// Получить путь входящего запроса
+const path = event?.url.pathname
+
+// Прочитать заголовок запроса
+const userAgent = event?.req.headers.get('user-agent')
 ```
 
 ::tip
 В браузере `useRequestEvent` возвращает `undefined`.
+::
+
+## Type
+
+```ts
+function useRequestEvent (nuxtApp?: NuxtApp): NuxtRequestEvent | undefined
+```
+
+`NuxtRequestEvent` is the event in the shape your configured [server builder](/docs/guide/going-further/builders) provides. With the default `@nuxt/nitro-server`, that is h3's `H3Event`.
+
+When no server builder contributes an event type, the event resolves to `RequestEvent`, the web-standard part every server runtime provides:
+
+| Property  | Type                                                          | Description                                                                 |
+| --------- | ------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| `req`     | `Request`                                                     | The incoming request, including its `headers`, `method` and body.           |
+| `url`     | `URL`                                                         | The parsed request URL.                                                     |
+| `res`     | `{ status?, statusText?, headers }`                           | The response status and headers to be sent.                                 |
+| `context` | `RequestEventContext`                                         | Per-request state, including Nuxt's own state under `context.nuxt`.         |
+
+Code that should work whichever server builder is configured (a module's server handler, for example) should only read these properties.
+
+::read-more{to="/docs/guide/going-further/server-imports"}
+Read more about writing portable server code with `nuxt/server`.
 ::

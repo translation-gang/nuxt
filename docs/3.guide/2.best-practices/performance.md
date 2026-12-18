@@ -12,7 +12,7 @@ Nuxt предоставляет несколько встроенных возм
 
 ### Ссылки
 
-[`<NuxtLink>`](/docs/4.x/api/components/nuxt-link) заменяет и `<RouterLink>` Vue Router, и обычный `<a>`. Компонент определяет внутренняя ссылка или внешняя и рендерит её с учётом оптимизаций (префетч, атрибуты по умолчанию и т.д.)
+[`<NuxtLink>`](/docs/api/components/nuxt-link) заменяет и `<RouterLink>` Vue Router, и обычный `<a>`. Компонент определяет внутренняя ссылка или внешняя и рендерит её с учётом оптимизаций (префетч, атрибуты по умолчанию и т.д.)
 
 ```html
 <template>
@@ -42,7 +42,35 @@ export default defineNuxtConfig({
 })
 ```
 
-:read-more{title="NuxtLink" to="/docs/4.x/api/components/nuxt-link"}
+:read-more{title="NuxtLink" to="/docs/api/components/nuxt-link"}
+
+### Resource Hints
+
+To speed up client-side navigation, Nuxt adds resource hints for the JavaScript and CSS chunks a request resolves. `<link rel="preload">` (or `modulepreload`) marks the chunks the page itself needs, while `<link rel="prefetch">` marks the chunks the entry point and the rendered components lazy-import, so they are warm if the user later navigates to them.
+
+Preload hints take effect as soon as the HTML is parsed. Prefetch hints are rendered inside a `<template>` element, so the browser ignores them until Nuxt activates them once the app is ready (see [`onNuxtReady`](/docs/api/utils/on-nuxt-ready)). They are also left out of the `Link` response header and 103 Early Hints. That way they do not compete with the page's own resources while it loads. You can turn this off with [`experimental.deferPrefetchHints`](/docs/guide/going-further/experimental-features#deferprefetchhints). On a connection with data saver enabled, or a 2G connection, they are not activated at all. Routes served with [`noScripts`](/docs/guide/going-further/features#noscripts) have no client to activate them, so their non-script prefetch hints are not deferred.
+
+On a large app the prefetched set can grow past what a page actually needs. A public page and the signed-in app often share an entry chunk, so a prerendered public page can prefetch chunks that only the signed-in app uses, spending bandwidth on chunks the visitor never loads.
+
+To stop a chunk from being prefetched, set `prefetch` to `false` on its manifest entry in the [`build:manifest`](/docs/api/advanced/hooks#nuxt-hooks-build-time) hook:
+
+```ts [nuxt.config.ts]
+export default defineNuxtConfig({
+  hooks: {
+    'build:manifest': (manifest) => {
+      for (const chunk of Object.values(manifest)) {
+        if (chunk.src?.startsWith('pages/app/')) {
+          chunk.prefetch = false
+        }
+      }
+    },
+  },
+})
+```
+
+This removes the `rel="prefetch"` hint for every chunk whose source lives under `pages/app/`, while leaving the chunks in the bundle and the `preload` and `modulepreload` hints intact. Adjust the `startsWith` prefix to the directory whose chunks your public pages should not prefetch.
+
+You can also preload specific components or routes from your own code with [`preloadComponents`](/docs/api/utils/preload-components), [`preloadRouteComponents`](/docs/api/utils/preload-route-components) and [`prefetchComponents`](/docs/api/utils/prefetch-components).
 
 ### Гибридный рендеринг
 
@@ -71,7 +99,7 @@ export default defineNuxtConfig({
 
 Nuxt автоматически регистрирует соответствующие middleware и оборачивает маршруты обработчиками кэша Nitro.
 
-:read-more{title="Гибридный рендеринг" to="/docs/4.x/guide/concepts/rendering#hybrid-rendering"}
+:read-more{title="Гибридный рендеринг" to="/docs/guide/concepts/rendering#hybrid-rendering"}
 
 ### Ленивая загрузка компонентов
 
@@ -93,7 +121,7 @@ const show = ref(false)
 
 Префикс `Lazy` откладывает загрузку кода компонента до нужного момента и помогает уменьшить размер JavaScript-бандла.
 
-:read-more{title="Ленивая загрузка компонентов" to="/docs/4.x/directory-structure/app/components#dynamic-imports"}
+:read-more{title="Ленивая загрузка компонентов" to="/docs/directory-structure/app/components#dynamic-imports"}
 
 ### Ленивая гидрация
 
@@ -109,13 +137,17 @@ const show = ref(false)
 
 Так можно отложить гидрацию части компонентов до появления в зоне видимости или до завершения более важных задач в браузере.
 
-:read-more{title="Ленивая гидрация" to="/docs/4.x/directory-structure/app/components#delayed-or-lazy-hydration"}
+:read-more{title="Ленивая гидрация" to="/docs/directory-structure/app/components#delayed-or-lazy-hydration"}
+
+Для контентных и маркетинговых сайтов, которым нужно мало клиентской интерактивности или она не нужна вовсе, можно пойти дальше и совместить пререндер, правило маршрута `noScripts`, [серверные компоненты](/docs/guide/concepts/server-components) и ленивую гидрацию, чтобы отдавать почти ноль JavaScript.
+
+:read-more{title="Почти статические сайты" to="/docs/guide/recipes/mostly-static-sites"}
 
 ### Получение данных
 
-Чтобы не запрашивать одни и те же данные дважды (на сервере и на клиенте), в Nuxt есть [`useFetch`](/docs/4.x/api/composables/use-fetch) и [`useAsyncData`](/docs/4.x/api/composables/use-async-data). Они передают данные с сервера клиенту в payload вместо повторного запроса.
+Чтобы не запрашивать одни и те же данные дважды (на сервере и на клиенте), в Nuxt есть [`useFetch`](/docs/api/composables/use-fetch) и [`useAsyncData`](/docs/api/composables/use-async-data). Они передают данные с сервера клиенту в payload вместо повторного запроса.
 
-:read-more{title="Получение данных" to="/docs/4.x/getting-started/data-fetching"}
+:read-more{title="Получение данных" to="/docs/getting-started/data-fetching"}
 
 ## Модули ядра Nuxt
 
@@ -129,7 +161,7 @@ const show = ref(false)
 
 :video-accordion{title="Видео от LearnVue про Nuxt Image" videoId="_UBff2eqGY0"}
 
-[`<NuxtImg>`](/docs/4.x/api/components/nuxt-img) заменяет тег `<img>` и добавляет:
+[`<NuxtImg>`](/docs/api/components/nuxt-img) заменяет тег `<img>` и добавляет:
 
 * Оптимизацию локальных и удалённых изображений через встроенный провайдер
 * Преобразование `src` в оптимизированные URL (WebP, Avif и др.)
@@ -218,13 +250,13 @@ onLoaded((gtag) => {
 
 ### Nuxi Analyze
 
-[Команда](/docs/4.x/api/commands/analyze) `nuxi` позволяет анализировать продакшен-бандл приложения Nuxt. Используется `vite-bundle-visualizer` (аналог `webpack-bundle-analyzer`) для визуализации бандла и поиска самых тяжёлых частей.
+[Команда](/docs/api/commands/analyze) `nuxi` позволяет анализировать продакшен-бандл приложения Nuxt. Используется `vite-bundle-visualizer` (аналог `webpack-bundle-analyzer`) для визуализации бандла и поиска самых тяжёлых частей.
 
 Крупные блоки на диаграмме часто указывают на возможность оптимизации: разбиение, ленивая загрузка или замена библиотеки. Большие блоки из многих элементов можно уменьшить, импортируя только нужные части; отдельные крупные блоки — вынести в lazy loading.
 
 ### Nuxt DevTools
 
-[Nuxt DevTools](https://devtools.nuxt.com/) даёт представление о приложении Nuxt, помогает находить узкие места и управлять конфигурацией.
+[Nuxt DevTools](/modules/devtools) даёт представление о приложении Nuxt, помогает находить узкие места и управлять конфигурацией.
 
 ![Пример Nuxt DevTools](https://user-images.githubusercontent.com/11247099/217670806-fb39aeff-3881-44e5-b9c8-6c757f5925fc.png)
 
@@ -240,7 +272,11 @@ onLoaded((gtag) => {
 
 В [Performance](https://developer.chrome.com/docs/devtools/performance/overview) сразу видны **LCP** и **CLS** для текущей страницы (хорошо / нужно улучшить / плохо). При взаимодействии с страницей фиксируется **INP** — картина Core Web Vitals с учётом устройства и сети.
 
+![Панель Performance в Chrome DevTools](https://developer.chrome.com/static/docs/devtools/performance/image/cpu-throttling_856.png)
+
 [Lighthouse](https://developer.chrome.com/docs/devtools/lighthouse) проверяет производительность, доступность, SEO, PWA и лучшие практики и формирует отчёт. Неуспешные проверки подсказывают, что улучшить.
+
+![Lighthouse](https://developer.chrome.com/static/docs/lighthouse/images/lighthouse-overview_720.png)
 
 У каждой проверки есть документация: зачем она нужна и как исправить проблемы.
 

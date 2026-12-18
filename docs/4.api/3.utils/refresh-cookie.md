@@ -1,6 +1,7 @@
 ---
 title: "refreshCookie"
 description: "Ручное обновление значений useCookie при изменении cookie."
+minimalVersion: "3.10"
 links:
   - label: Source
     icon: i-simple-icons-github

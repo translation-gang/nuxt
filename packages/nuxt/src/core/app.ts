@@ -1,16 +1,17 @@
-import { promises as fsp, mkdirSync, writeFileSync } from 'node:fs'
+import { promises as fsp, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import process from 'node:process'
 import { performance } from 'node:perf_hooks'
-import { dirname, join, relative, resolve } from 'pathe'
+import { dirname, join, resolve } from 'pathe'
 import { defu } from 'defu'
 import { Diagnostic } from 'nostics'
-import { buildDiagnostics, findPath, getLayerDirectories, normalizePlugin, normalizeTemplate, pageDiagnostics, pluginDiagnostics, resolveFiles, resolvePath } from '@nuxt/kit'
+import { findPath, getLayerDirectories, normalizePlugin, normalizeTemplate, resolveFiles, resolvePath, runWithNuxtContext } from '@nuxt/kit'
+import { buildDiagnostics, pageDiagnostics, pluginDiagnostics, trackPendingTemplate } from '@nuxt/kit/internal'
 
-import { logger, resolveToAlias } from '../utils.ts'
+import { linkToAlias, logger } from '../utils.ts'
 import * as defaultTemplates from './templates.ts'
 import { getNameFromPath, hasSuffix, uniqueBy } from './utils/index.ts'
 import type { ExtractedPluginMeta, PluginBuildMode } from './plugins/plugin-metadata.ts'
-import { extractMetadata, orderMap } from './plugins/plugin-metadata.ts'
+import { extractMetadata, orderMap, reportMetadataFallback } from './plugins/plugin-metadata.ts'
 import type { Nuxt, NuxtApp, NuxtPlugin, NuxtTemplate, ResolvedNuxtTemplate } from 'nuxt/schema'
 
 export function createApp (nuxt: Nuxt, options: Partial<NuxtApp> = {}): NuxtApp {
@@ -23,23 +24,46 @@ export function createApp (nuxt: Nuxt, options: Partial<NuxtApp> = {}): NuxtApp 
   } as unknown as NuxtApp) as NuxtApp
 }
 
+const structureVersions = new WeakMap<Nuxt, number>()
+const resolvedStructureVersions = new WeakMap<NuxtApp, number>()
+
+/**
+ * Version of the app's file structure, bumped whenever a file is added to or removed
+ * from a watched directory. Scans whose result depends only on which files exist
+ * (layouts, middleware, plugins, components) can be reused while it is unchanged.
+ *
+ * While it is unchanged, `app:resolve` and `components:extend` are not re-run in dev.
+ * Modules whose contributions depend on state other than the file tree should call
+ * `updateTemplates()` with no filter to force a full re-resolution.
+ */
+export function getAppStructureVersion (nuxt: Nuxt): number {
+  return structureVersions.get(nuxt) ?? 0
+}
+
+export function invalidateAppStructure (nuxt: Nuxt): void {
+  structureVersions.set(nuxt, getAppStructureVersion(nuxt) + 1)
+}
+
 const postTemplates = new Set([
   defaultTemplates.clientPluginTemplate.filename,
   defaultTemplates.serverPluginTemplate.filename,
   defaultTemplates.pluginsDeclaration.filename,
 ])
 
-export async function generateApp (nuxt: Nuxt, app: NuxtApp, options: { filter?: (template: ResolvedNuxtTemplate<any>) => boolean } = {}) {
-  // Resolve app
+export function generateApp (nuxt: Nuxt, app: NuxtApp, options: { filter?: (template: ResolvedNuxtTemplate<any>) => boolean } = {}) {
+  return runWithNuxtContext(nuxt, () => generateAppInContext(nuxt, app, options))
+}
+
+async function generateAppInContext (nuxt: Nuxt, app: NuxtApp, options: { filter?: (template: ResolvedNuxtTemplate<any>) => boolean }) {
+  const generateStart = performance.now()
   await resolveApp(nuxt, app)
+  const resolvedAt = performance.now()
 
-  // User templates from options.build.templates
-  app.templates = Object.values(defaultTemplates).concat(nuxt.options.build.templates) as NuxtTemplate[]
+  app.templates = Object.values(defaultTemplates).concat(nuxt.options.build.templates)
 
-  // Extend templates with hook
   await nuxt.callHook('app:templates', app)
+  const scannedAt = performance.now()
 
-  // Normalize templates
   app.templates = app.templates.map(tmpl => normalizeTemplate(tmpl, nuxt.options.buildDir))
 
   // compile plugins first as they are needed within the nuxt.vfs
@@ -55,18 +79,18 @@ export async function generateApp (nuxt: Nuxt, app: NuxtApp, options: { filter?:
     filteredTemplates[key].push(template)
   }
 
-  // Compile templates into vfs
   const templateContext = { nuxt, app }
 
   const writes: Array<() => void> = []
   const dirs = new Set<string>()
   const changedTemplates: Array<ResolvedNuxtTemplate<any>> = []
   const FORWARD_SLASH_RE = /\//g
+  const debugTemplates = !!(nuxt.options.debug && nuxt.options.debug.templates)
   async function processTemplate (template: ResolvedNuxtTemplate) {
     const fullPath = template.dst || resolve(nuxt.options.buildDir, template.filename!)
     const start = performance.now()
     const oldContents = nuxt.vfs[fullPath]
-    const contents = await compileTemplate(template, templateContext).catch((e) => {
+    const contents = await trackPendingTemplate(template.filename!, () => compileTemplate(template, templateContext)).catch((e) => {
       // already-coded template failures (e.g. B1002/B1003) were reported in `compileTemplate`
       if (!(e instanceof Diagnostic)) {
         buildDiagnostics.NUXT_B1001({ filename: template.filename!, src: template.src, cause: e })
@@ -89,24 +113,35 @@ export async function generateApp (nuxt: Nuxt, app: NuxtApp, options: { filter?:
       changedTemplates.push(template)
     }
 
-    const perf = performance.now() - start
-    const compileTime = Math.round((perf * 100)) / 100
-
-    if ((nuxt.options.debug && nuxt.options.debug.templates) || compileTime > 500) {
-      logger.info(`Compiled \`${template.filename}\` in ${compileTime}ms`)
+    if (debugTemplates) {
+      logger.info(`Compiled \`${linkToAlias(fullPath, nuxt)}\` in ${Math.round((performance.now() - start) * 100) / 100}ms`)
     }
 
-    if (template.modified && template.write) {
+    if (template.modified && template.write && !matchesDisk(fullPath, contents)) {
       dirs.add(dirname(fullPath))
       writes.push(() => writeFileSync(fullPath, contents, 'utf8'))
-      if (nuxt.options.debug && nuxt.options.debug.templates) {
-        logger.info(`Writing \`${template.filename}\` to \`${fullPath}\``)
+      if (debugTemplates) {
+        logger.info(`Writing \`${template.filename}\` to \`${linkToAlias(fullPath, nuxt)}\``)
       }
     }
   }
 
-  await Promise.allSettled(filteredTemplates.pre.map(processTemplate))
-  await Promise.allSettled(filteredTemplates.post.map(processTemplate))
+  const compileStart = performance.now()
+  for (const templates of [filteredTemplates.pre, filteredTemplates.post]) {
+    if (debugTemplates) {
+      // one at a time, so each reported time covers only that template
+      for (const template of templates) {
+        await processTemplate(template).catch(() => {})
+      }
+    } else {
+      await Promise.allSettled(templates.map(processTemplate))
+    }
+  }
+  const compileTime = performance.now() - compileStart
+
+  if (!debugTemplates && compileTime > 500) {
+    logger.info(`Generating templates took ${Math.round(compileTime)}ms. Set \`debug: { templates: true }\` to see how long each template took.`)
+  }
 
   // Write template files in single synchronous step to avoid (possible) additional
   // runtime overhead of cascading HMRs from vite/webpack
@@ -117,8 +152,26 @@ export async function generateApp (nuxt: Nuxt, app: NuxtApp, options: { filter?:
     write()
   }
 
+  if (debugTemplates) {
+    logger.info(`Generated app in ${Math.round(performance.now() - generateStart)}ms (resolve ${Math.round(resolvedAt - generateStart)}ms, scan ${Math.round(scannedAt - resolvedAt)}ms, compile ${Math.round(performance.now() - scannedAt)}ms), ${changedTemplates.length} template(s) changed`)
+  }
+
   if (changedTemplates.length) {
     await nuxt.callHook('app:templatesGenerated', app, changedTemplates, options)
+  }
+}
+
+/**
+ * On a fresh start the in-memory comparison always reports a template as
+ * modified, so check the file we are about to overwrite: an unchanged
+ * `buildDir` keeps its mtimes stable for anything downstream that caches
+ * against them.
+ */
+function matchesDisk (path: string, contents: string) {
+  try {
+    return readFileSync(path, 'utf8') === contents
+  } catch {
+    return false
   }
 }
 
@@ -130,34 +183,34 @@ async function compileTemplate<T> (template: NuxtTemplate<T>, ctx: { nuxt: Nuxt,
     try {
       return await fsp.readFile(template.src, 'utf-8')
     } catch (err) {
-      throw buildDiagnostics.NUXT_B1002({ src: template.src, cause: err })
+      throw buildDiagnostics.NUXT_B1002({ src: template.src, cause: err }, { method: 'error' })
     }
   }
   if (template.getContents) {
     return template.getContents({ ...ctx, options: template.options! })
   }
 
-  throw buildDiagnostics.NUXT_B1003()
+  throw buildDiagnostics.NUXT_B1003({}, { method: 'error' })
 }
 
 export async function resolveApp (nuxt: Nuxt, app: NuxtApp) {
-  // resolve layer
+  // In dev, re-globbing every layer on each save is pure overhead unless a file has
+  // been added or removed since the last resolution.
+  const version = getAppStructureVersion(nuxt)
+  if (nuxt.options.dev && resolvedStructureVersions.get(app) === version) { return }
+
   const layerDirs = getLayerDirectories(nuxt)
   const reversedLayerDirs = layerDirs.toReversed()
 
-  // Resolve main (app.vue)
   app.mainComponent ||= await findPath(layerDirs.flatMap(d => [join(d.app, 'App'), join(d.app, 'app')]))
   app.mainComponent ||= resolve(nuxt.options.appDir, 'components/welcome.vue')
 
-  // Resolve root component
   app.rootComponent ||= await findPath(['~/app.root', resolve(nuxt.options.appDir, 'components/nuxt-root.vue')])
 
-  // Resolve error component
   app.errorComponent ||= await findPath(layerDirs.map(d => join(d.app, 'error'))) ?? resolve(nuxt.options.appDir, 'components/nuxt-error-page.vue')
 
   const extensionGlob = nuxt.options.extensions.join(',')
 
-  // Resolve layouts/ from all config layers
   const layouts: NuxtApp['layouts'] = {}
   for (const dirs of layerDirs) {
     const layoutFiles = await resolveFiles(dirs.appLayouts, `**/*{${extensionGlob}}`)
@@ -165,7 +218,7 @@ export async function resolveApp (nuxt: Nuxt, app: NuxtApp) {
       const name = getNameFromPath(file, dirs.appLayouts)
       if (!name) {
         // Ignore files like `~/layouts/index.vue` which end up not having a name at all
-        pageDiagnostics.NUXT_B4009({ file: resolveToAlias(file, nuxt) })
+        pageDiagnostics.NUXT_B4009({ file: linkToAlias(file, nuxt) })
         continue
       }
       layouts[name] ||= { name, file }
@@ -180,10 +233,10 @@ export async function resolveApp (nuxt: Nuxt, app: NuxtApp) {
       `*/index{${extensionGlob}}`,
     ])
     for (const file of middlewareFiles) {
-      const name = getNameFromPath(file)
+      const name = getNameFromPath(file, dirs.appMiddleware)
       if (!name) {
         // Ignore files like `~/middleware/index.vue` which end up not having a name at all
-        pageDiagnostics.NUXT_B4010({ file: resolveToAlias(file, nuxt) })
+        pageDiagnostics.NUXT_B4010({ file: linkToAlias(file, nuxt) })
         continue
       }
       middleware.push({ name, path: file, global: hasSuffix(file, '.global') })
@@ -217,7 +270,6 @@ export async function resolveApp (nuxt: Nuxt, app: NuxtApp) {
   middleware = uniqueBy(await resolvePaths(nuxt, middleware.toReversed(), 'path'), 'name').reverse()
   plugins = uniqueBy(await resolvePaths(nuxt, plugins, 'src'), 'src')
 
-  // Resolve app.config
   const configs: NuxtApp['configs'] = []
   for (const dirs of layerDirs) {
     const appConfigPath = await findPath(join(dirs.app, 'app.config'))
@@ -228,13 +280,16 @@ export async function resolveApp (nuxt: Nuxt, app: NuxtApp) {
 
   Object.assign(app, { middleware, plugins, configs, layouts })
 
-  // Extend app
   await nuxt.callHook('app:resolve', app)
 
   // Normalize and de-duplicate plugins, middleware and app configs
   app.middleware = uniqueBy(await resolvePaths(nuxt, app.middleware, 'path'), 'name')
   app.plugins = uniqueBy(await resolvePaths(nuxt, app.plugins, 'src'), 'src')
   app.configs = [...new Set(app.configs)]
+
+  // committed only once resolution has fully succeeded, so a throwing `app:resolve`
+  // hook doesn't leave a partially resolved app cached for subsequent rebuilds
+  resolvedStructureVersions.set(app, version)
 }
 
 function resolvePaths<Item extends Record<string, any>> (nuxt: Nuxt, items: Item[], key: { [K in keyof Item]: Item[K] extends string ? K : never }[keyof Item]) {
@@ -256,24 +311,30 @@ const IS_TSX = /\.[jt]sx$/
 
 export type AnnotatedPlugin = NuxtPlugin & ExtractedPluginMeta
 
+const NODE_MODULES_RE = /[\\/]node_modules[\\/]/
+const reportedMetadataFallbacks = new WeakMap<Nuxt, Map<string, unknown>>()
+
 export async function annotatePlugins (nuxt: Nuxt, plugins: NuxtPlugin[]): Promise<AnnotatedPlugin[]> {
   const _plugins: AnnotatedPlugin[] = []
+  const reported = reportedMetadataFallbacks.get(nuxt) || new Map<string, unknown>()
+  reportedMetadataFallbacks.set(nuxt, reported)
+  const reportFallback = async (plugin: NuxtPlugin, reason: unknown) => {
+    if (reported.get(plugin.src) === reason) { return }
+    reported.set(plugin.src, reason)
+    if (!(nuxt.options.debug && nuxt.options.debug.modules) && NODE_MODULES_RE.test(await fsp.realpath(plugin.src).catch(() => plugin.src))) { return }
+    reportMetadataFallback(linkToAlias(plugin.src, nuxt), reason)
+  }
   for (const plugin of plugins) {
     try {
       const code = nuxt.vfs[plugin.src] ?? await fsp.readFile(plugin.src!, 'utf-8')
-      _plugins.push({
-        ...await extractMetadata(code, IS_TSX.test(plugin.src) ? 'tsx' : 'ts'),
-        ...plugin,
-      })
-    } catch (e) {
-      const relativePluginSrc = relative(nuxt.options.rootDir, plugin.src)
-      const code = e instanceof Error ? e.name : ''
-      if (code === 'NUXT_B2001' || code === 'NUXT_B2002') {
-        pluginDiagnostics.NUXT_B2010({ src: relativePluginSrc })
-      } else {
-        pluginDiagnostics.NUXT_B2010({ src: relativePluginSrc, cause: e })
+      const meta = await extractMetadata(code, IS_TSX.test(plugin.src) ? 'tsx' : 'ts')
+      _plugins.push({ ...meta, ...plugin })
+      if (meta._metaUnknown) {
+        await reportFallback(plugin, meta)
       }
+    } catch (e) {
       _plugins.push({ ...plugin, _metaUnknown: true })
+      await reportFallback(plugin, e)
     }
   }
 
@@ -281,11 +342,23 @@ export async function annotatePlugins (nuxt: Nuxt, plugins: NuxtPlugin[]): Promi
 }
 
 /**
+ * Throw if plugins depend on each other in a cycle in the client or server build.
+ */
+export async function assertNoCircularPluginDependencies (nuxt: Nuxt, plugins: NuxtPlugin[]): Promise<void> {
+  const annotated = await annotatePlugins(nuxt, plugins)
+  for (const excludedMode of ['client', 'server'] as const) {
+    breakCircularDependencies(annotated.filter(plugin => plugin.mode !== excludedMode), (cycle) => {
+      throw pluginDiagnostics.NUXT_B2009(cycle, { method: 'error' })
+    })
+  }
+}
+
+/**
  * Reorder `order`-sorted plugins so each plugin's `dependsOn` entries appear earlier in the array.
  * The original (order-sorted) sequence is preserved as the stable tiebreaker. Unknown dependency
- * names are ignored to match the runtime resolver. Cycles are not resolved here; any plugin still
- * pending after the walk is emitted in its original position. `checkForCircularDependencies`
- * surfaces those graphs separately.
+ * names are ignored to match the runtime resolver. Cycles are removed beforehand by
+ * `breakCircularDependencies`; any plugin still pending after the walk is emitted in its original
+ * position.
  */
 export function sortPluginsByDependsOn<T extends AnnotatedPlugin> (plugins: T[]): T[] {
   const known = new Set<string>()
@@ -381,55 +454,72 @@ export function filterPluginDependencies<T extends AnnotatedPlugin> (plugins: T[
   return filter ? result : plugins
 }
 
-export function hasPluginDependencies (plugins: Array<{ dependsOn?: string[], _metaUnknown?: boolean }>): boolean {
-  for (const plugin of plugins) {
-    if (plugin._metaUnknown) { return true }
-    if (plugin.dependsOn && plugin.dependsOn.length > 0) { return true }
-  }
-  return false
+export type PluginCapability = 'dependsOn' | 'parallel' | 'hasHooks' | 'hasEnv'
+
+/**
+ * Whether any plugin may use a capability, so the runtime can skip the code paths for it otherwise.
+ * Plugins with metadata unknown at build time may use any capability.
+ */
+export function hasPluginCapability (plugins: Array<{ dependsOn?: string[], parallel?: boolean, hasHooks?: boolean, hasEnv?: boolean, _metaUnknown?: boolean }>, capability: PluginCapability): boolean {
+  return plugins.some((plugin) => {
+    const value = plugin[capability]
+    return plugin._metaUnknown || (Array.isArray(value) ? value.length > 0 : !!value)
+  })
 }
 
-export function hasParallelPlugins (plugins: Array<{ parallel?: boolean, _metaUnknown?: boolean }>): boolean {
-  for (const plugin of plugins) {
-    if (plugin._metaUnknown) { return true }
-    if (plugin.parallel) { return true }
-  }
-  return false
-}
+interface CircularDependency { cycle: string, name: string, dependency: string }
 
-export function hasPluginHooks (plugins: Array<{ hasHooks?: boolean, _metaUnknown?: boolean }>): boolean {
-  for (const plugin of plugins) {
-    if (plugin._metaUnknown) { return true }
-    if (plugin.hasHooks) { return true }
-  }
-  return false
-}
-
-export function hasIslandOptOutPlugins (plugins: Array<{ hasEnv?: boolean, _metaUnknown?: boolean }>): boolean {
-  for (const plugin of plugins) {
-    if (plugin._metaUnknown) { return true }
-    if (plugin.hasEnv) { return true }
-  }
-  return false
-}
-
-export function checkForCircularDependencies (_plugins: AnnotatedPlugin[]) {
-  const deps: Record<string, string[]> = Object.create(null)
-  for (const plugin of _plugins) {
-    // Make graph to detect circular dependencies
-    if (plugin.name) {
-      deps[plugin.name] = plugin.dependsOn || []
+/**
+ * Remove the `dependsOn` entries that close a cycle, walking plugins in order, so the remaining
+ * dependencies can always be resolved.
+ */
+export function breakCircularDependencies<T extends AnnotatedPlugin> (plugins: T[], onCycle: (cycle: CircularDependency) => void = cycle => pluginDiagnostics.NUXT_B2009(cycle)): T[] {
+  // a name is resolved once any plugin with that name has run
+  const names = new Set(plugins.flatMap(plugin => plugin.name ? [plugin.name] : []))
+  const resolved = new Set<string>()
+  const blocked = new Set(plugins.keys())
+  let progressed = true
+  while (progressed) {
+    progressed = false
+    for (const index of blocked) {
+      const plugin = plugins[index]!
+      if (plugin.dependsOn?.some(name => names.has(name) && !resolved.has(name))) { continue }
+      blocked.delete(index)
+      if (plugin.name) { resolved.add(plugin.name) }
+      progressed = true
     }
   }
-  const checkDeps = (name: string, visited: string[] = []): string[] => {
-    if (visited.includes(name)) {
-      pluginDiagnostics.NUXT_B2009({ cycle: `${visited.join(' -> ')} -> ${name}` })
-      return []
+  if (!blocked.size) { return plugins }
+
+  const byName = new Map<string, number>()
+  for (const index of blocked) {
+    const name = plugins[index]!.name
+    if (name && !resolved.has(name) && !byName.has(name)) { byName.set(name, index) }
+  }
+
+  const result = [...plugins]
+  const done = new Set<number>()
+  const stack: number[] = []
+  const visit = (index: number) => {
+    stack.push(index)
+    const plugin = result[index]!
+    for (const dependency of plugin.dependsOn || []) {
+      const target = byName.get(dependency)
+      if (target === undefined || done.has(target)) { continue }
+      const position = stack.indexOf(target)
+      if (position === -1) {
+        visit(target)
+        continue
+      }
+      const cycle = [...stack.slice(position), target].map(i => result[i]!.name)
+      onCycle({ cycle: cycle.join(' -> '), name: plugin.name!, dependency })
+      result[index] = { ...result[index]!, dependsOn: result[index]!.dependsOn!.filter(name => name !== dependency) }
     }
-    visited.push(name)
-    return deps[name]?.length ? deps[name].flatMap(dep => checkDeps(dep, [...visited])) : []
+    stack.pop()
+    done.add(index)
   }
-  for (const name in deps) {
-    checkDeps(name)
+  for (const index of blocked) {
+    if (!done.has(index)) { visit(index) }
   }
+  return result
 }

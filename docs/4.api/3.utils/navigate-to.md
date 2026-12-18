@@ -17,7 +17,7 @@ links:
 ::
 
 ::note
-`navigateTo` нельзя использовать в маршрутах Nitro. Для серверного редиректа в Nitro используйте [`sendRedirect`](https://h3.dev/utils/response#redirectlocation-status-statustext).
+`navigateTo` нельзя использовать в серверных маршрутах. Для редиректа из серверного маршрута верните результат [`sendRedirect`](/docs/4.x/api/server/response#sendredirect) из `nuxt/server` — он задаёт статус редиректа и возвращает тело ответа.
 ::
 
 ### Во Vue-компоненте
@@ -40,6 +40,10 @@ await navigateTo({
 })
 </script>
 ```
+
+::note
+Вызов `navigateTo` не останавливает выполнение остального кода в `<script setup>`. Чтобы успешная навигация завершала `setup()` досрочно, включите [`experimental.navigateToEarlyReturn`](/docs/4.x/guide/going-further/experimental-features#navigatetoearlyreturn).
+::
 
 ### В маршрутном middleware
 
@@ -68,7 +72,7 @@ export default defineNuxtRouteMiddleware((to, from) => {
 
 В этом случае `navigateTo` выполнится, но его результат не будет возвращён, что может привести к неожиданному поведению.
 
-:read-more{to="/docs/4.x/directory-structure/app/middleware"}
+:read-more{to="/docs/directory-structure/app/middleware"}
 
 ### Переход по внешнему URL
 
@@ -102,6 +106,7 @@ await navigateTo('https://nuxt.com', {
 <script setup lang="ts">
 // откроет https://nuxt.com в новой вкладке
 await navigateTo('https://nuxt.com', {
+  external: true,
   open: {
     target: '_blank',
     windowFeatures: {
@@ -119,7 +124,7 @@ await navigateTo('https://nuxt.com', {
 export function navigateTo (
   to: RouteLocationRaw | undefined | null,
   options?: NavigateToOptions,
-): Promise<void | NavigationFailure | false> | false | void | RouteLocationRaw
+): Promise<void | NavigationFailure | false> | false | void
 
 interface NavigateToOptions {
   replace?: boolean
@@ -193,7 +198,9 @@ await navigateTo({ name: 'product', params: { id: 1 } })
 - `open`
 
   - **Тип**: `OpenOptions`
-  - Открытие URL через [open()](https://developer.mozilla.org/en-US/docs/Web/API/Window/open). Работает только на клиенте.
+  - Открытие URL через [open()](https://developer.mozilla.org/en-US/docs/Web/API/Window/open). Поддерживается только на клиенте; на сервере `navigateTo` с `open` ничего не делает, но URL с протоколом `script` по-прежнему отклоняются. Как и при обычной навигации, для открытия внешнего URL требуется `external: true`.
+
+    Объект со следующими свойствами:
 
   - `target`
 
@@ -217,3 +224,16 @@ await navigateTo({ name: 'product', params: { id: 1 } })
       | `noreferrer`            | `boolean` | Не отправлять заголовок Referer, включает `noopener`. |
 
       Подробнее: [документация windowFeatures](https://developer.mozilla.org/en-US/docs/Web/API/Window/open#windowfeatures).
+
+      ::note
+      `noopener` включён по умолчанию, поэтому открытая страница не получит доступ к вашему приложению через `window.opener`, если не отключить его для этого вызова или для всего приложения. Именованный `target`, отличный от `_self`, `_parent` и `_top`, тогда всегда открывает новое окно вместо переиспользования существующего. Установите `false`, если странице нужен `window.opener` (например, для OAuth-popup, который возвращает результат), или чтобы переиспользовать именованное окно:
+
+      ```ts
+      await navigateTo('https://auth.example.com/authorize', {
+        external: true,
+        open: { target: '_blank', windowFeatures: { popup: true, noopener: false } },
+      })
+      ```
+
+      Чтобы изменить значение по умолчанию для всего приложения, задайте [`experimental.defaults.navigateTo.noopener`](/docs/4.x/guide/going-further/experimental-features#defaults).
+      ::

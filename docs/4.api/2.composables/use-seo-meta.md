@@ -14,7 +14,7 @@ links:
 Это рекомендуемый способ добавления мета-тегов на ваш сайт, поскольку он безопасен с точки зрения XSS и имеет полную поддержку TypeScript.
 ::
 
-:read-more{to="/docs/4.x/getting-started/seo-meta"}
+:read-more{to="/docs/getting-started/seo-meta"}
 
 ## Использование
 
@@ -48,7 +48,7 @@ useSeoMeta({
 
 Существует более 100 параметров. См. [полный список параметров в исходном коде](https://github.com/harlan-zw/zhead/blob/main/packages/zhead/src/metaFlat.ts#L1035).
 
-:read-more{to="/docs/4.x/getting-started/seo-meta"}
+:read-more{to="/docs/getting-started/seo-meta"}
 
 ## Производительность
 
@@ -77,4 +77,3 @@ useSeoMeta({
 </script>
 ```
 
-Раньше для этого использовался композабл [`useServerSeoMeta`](/docs/4.x/api/composables/use-server-seo-meta); он устарел в пользу такого подхода.

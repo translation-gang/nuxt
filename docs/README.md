@@ -4,7 +4,7 @@ navigation: false
 
 # Документация Nuxt
 
-В этом репозитории хранится документация Nuxt, которая публикуется на <https://nuxt.com/docs/4.x/getting-started/introduction>
+В этом репозитории хранится документация Nuxt, которая публикуется на <https://nuxt.com/docs>
 
 ## Участие в разработке
 

@@ -8,10 +8,10 @@ links:
     size: xs
 ---
 
-`useLazyAsyncData` — обёртка над [`useAsyncData`](/docs/4.x/api/composables/use-async-data) с опцией `lazy: true`: навигация выполняется до завершения загрузки данных.
+`useLazyAsyncData` — обёртка над [`useAsyncData`](/docs/api/composables/use-async-data) с опцией `lazy: true`: навигация выполняется до завершения загрузки данных.
 
 ::note
-По умолчанию [`useAsyncData`](/docs/4.x/api/composables/use-async-data) блокирует навигацию до завершения обработчика. `useLazyAsyncData` не блокирует: навигация сразу, загрузка идёт в фоне.
+По умолчанию [`useAsyncData`](/docs/api/composables/use-async-data) блокирует навигацию до завершения обработчика. `useLazyAsyncData` не блокирует: навигация сразу, загрузка идёт в фоне.
 ::
 
 ## Использование
@@ -57,19 +57,19 @@ export function useLazyAsyncData<ResT, DataE = unknown, DataT = ResT> (
 ): AsyncData<DataT, DataE> & Promise<AsyncData<DataT, DataE>>
 ```
 
-Сигнатура совпадает с [`useAsyncData`](/docs/4.x/api/composables/use-async-data).
+Сигнатура совпадает с [`useAsyncData`](/docs/api/composables/use-async-data).
 
 ## Параметры
 
-Те же, что у [`useAsyncData`](/docs/4.x/api/composables/use-async-data); опция `lazy` автоматически устанавливается в `true`.
+Те же, что у [`useAsyncData`](/docs/api/composables/use-async-data); опция `lazy` автоматически устанавливается в `true`.
 
-:read-more{to="/docs/4.x/api/composables/use-async-data#parameters"}
+:read-more{to="/docs/api/composables/use-async-data#parameters"}
 
 ## Возвращаемые значения
 
-Возвращаемые значения совпадают с [`useAsyncData`](/docs/4.x/api/composables/use-async-data).
+Возвращаемые значения совпадают с [`useAsyncData`](/docs/api/composables/use-async-data).
 
-:read-more{to="/docs/4.x/api/composables/use-async-data#return-values"}
+:read-more{to="/docs/api/composables/use-async-data#return-values"}
 
 ## Пример
 
@@ -90,4 +90,4 @@ watch(count, (newCount) => {
 </template>
 ```
 
-:read-more{to="/docs/4.x/getting-started/data-fetching"}
+:read-more{to="/docs/getting-started/data-fetching"}

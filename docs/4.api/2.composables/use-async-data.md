@@ -11,7 +11,7 @@ links:
 В страницах, компонентах и плагинах можно использовать `useAsyncData` для доступа к данным, загружаемым асинхронно.
 
 ::note
-[`useAsyncData`](/docs/4.x/api/composables/use-async-data) предназначен для вызова в [контексте Nuxt](/docs/4.x/guide/going-further/nuxt-app#the-nuxt-context). Он возвращает реактивные значения и добавляет ответы в payload Nuxt, чтобы их можно было передать с сервера на клиент **без повторной загрузки при гидрации**.
+[`useAsyncData`](/docs/api/composables/use-async-data) предназначен для вызова в [контексте Nuxt](/docs/guide/going-further/nuxt-app#the-nuxt-context). Он возвращает реактивные значения и добавляет ответы в payload Nuxt, чтобы их можно было передать с сервера на клиент **без повторной загрузки при гидрации**.
 ::
 
 ## Использование
@@ -25,8 +25,8 @@ const { data, status, pending, error, refresh, clear } = await useAsyncData(
 </script>
 ```
 
-::tip{to="/docs/4.x/guide/recipes/custom-usefetch#custom-usefetch-with-createusefetch"}
-Нужен кастомный `useAsyncData` с заданными по умолчанию опциями? Используйте `createUseAsyncData` для создания полностью типизированного композабла. Подробнее в [рецепте кастомного useFetch](/docs/4.x/guide/recipes/custom-usefetch).
+::tip{to="/docs/api/composables/create-use-async-data"}
+Нужен кастомный `useAsyncData` с заданными по умолчанию опциями? Используйте `createUseAsyncData` для создания полностью типизированного композабла. Подробнее в [рецепте кастомного useFetch](/docs/guide/recipes/custom-usefetch).
 ::
 
 ::note
@@ -128,21 +128,22 @@ const { data, error } = await useAsyncData(
 Сигнал обработчика отменяется в случаях:
 
 - Выполняется новый запрос при `dedupe: 'cancel'`
+- Новое выполнение при `dedupe: 'cancel'` обслуживается из `getCachedData`
 - Вызывается функция `clear`
 - Превышено время `options.timeout`
 
 ::warning
-[`useAsyncData`](/docs/4.x/api/composables/use-async-data) — зарезервированное имя, обрабатываемое компилятором, поэтому не называйте так свою функцию.
+[`useAsyncData`](/docs/api/composables/use-async-data) — зарезервированное имя, обрабатываемое компилятором, поэтому не называйте так свою функцию.
 ::
 
-:read-more{to="/docs/4.x/getting-started/data-fetching#useasyncdata"}
+:read-more{to="/docs/getting-started/data-fetching#useasyncdata"}
 
 ## Параметры
 
 - `key`: уникальный ключ для дедупликации запросов. Если не задан, генерируется по имени файла и строке вызова `useAsyncData`.
 - `handler`: асинхронная функция, которая должна возвращать значение (не `undefined` и не `null`), иначе запрос может дублироваться на клиенте.
 ::warning
-Функция `handler` должна быть **без побочных эффектов** для предсказуемого поведения при SSR и гидрации. Для побочных эффектов используйте утилиту [`callOnce`](/docs/4.x/api/utils/call-once).
+Функция `handler` должна быть **без побочных эффектов** для предсказуемого поведения при SSR и гидрации. Для побочных эффектов используйте утилиту [`callOnce`](/docs/api/utils/call-once).
 ::
 - `options`:
   - `server`: выполнять ли загрузку на сервере (по умолчанию `true`)
@@ -165,6 +166,8 @@ const { data, error } = await useAsyncData(
     - `defer` — не создаёт новый запрос, пока есть ожидающий
   - `timeout` — таймаут в миллисекундах (по умолчанию `undefined`, то есть без ограничения)
   - `enabled` :badge[v4.5]{color="info" size="xs" class="align-middle"} — барьер, разрешающий или блокирующий запуск `handler`. При `false` блокируются все вызовы (начальная загрузка, `execute`/`refresh` и срабатывания `watch`); при переключении `true` → `false` текущий запрос отменяется без очистки `data`. Повторное включение само по себе не перезапрашивает данные.
+  - `serialize` :badge[v4.6]{color="info" size="xs" class="align-middle"} — сохранять ли разрешённые данные в payload Nuxt (`__NUXT_DATA__`). При `false` данные, загруженные на сервере, не попадают в payload, и клиент перезапросит их после гидрации, если компонент их рендерит. Используйте вместе с [ленивой гидрацией](/docs/guide/best-practices/performance#lazy-hydration), чтобы избежать несоответствий гидрации и лишних клиентских запросов.
+  - `middleware` :badge[v4.6]{color="info" size="xs" class="align-middle"} — функции, оборачивающие выполнение `handler`. Каждая получает `next`, запускающий остальную цепочку и разрешающийся в данные, и контекст обработчика (`{ signal }`). Первый элемент — самая внешняя обёртка. Вызовите `next()`, чтобы продолжить, или бросьте ошибку, чтобы прервать.
 
 ::note
 Любую опцию можно передать как `computed` или `ref`. При изменении значения автоматически выполнится новый запрос.
@@ -174,7 +177,7 @@ const { data, error } = await useAsyncData(
 При `lazy: false` внутри используется `<Suspense>`, блокирующий переход до загрузки данных. Для более отзывчивого интерфейса рассмотрите `lazy: true` и индикатор загрузки.
 ::
 
-::read-more{to="/docs/4.x/api/composables/use-lazy-async-data"}
+::read-more{to="/docs/api/composables/use-lazy-async-data"}
 `useLazyAsyncData` даёт то же поведение, что и `useAsyncData` с `lazy: true`.
 ::
 
@@ -191,6 +194,7 @@ const { data, error } = await useAsyncData(
 - массив `pick`
 - функция `getCachedData`
 - значение `default`
+- массив `middleware`
 
 Эти опции **могут отличаться** без предупреждений:
 - `server`
@@ -199,6 +203,7 @@ const { data, error } = await useAsyncData(
 - `dedupe`
 - `watch`
 - `enabled`
+- `serialize`
 
 ```ts
 // ❌ Вызовет предупреждение в режиме разработки
@@ -211,7 +216,7 @@ const { data: users2 } = useAsyncData('users', (_nuxtApp, { signal }) => $fetch(
 ```
 
 ::tip
-Состояние с ключом, созданное через `useAsyncData`, можно получить в приложении с помощью [`useNuxtData`](/docs/4.x/api/composables/use-nuxt-data).
+Состояние с ключом, созданное через `useAsyncData`, можно получить в приложении с помощью [`useNuxtData`](/docs/api/composables/use-nuxt-data).
 ::
 
 ## Возвращаемые значения
@@ -233,8 +238,10 @@ const { data: users2 } = useAsyncData('users', (_nuxtApp, { signal }) => $fetch(
 | `execute` | `(opts?: AsyncDataExecuteOptions) => Promise<void>` | Псевдоним для `refresh`.                                                                                                                                            |
 | `error`   | `Ref<ErrorT \| undefined>`                          | Объект ошибки, если асинхронная функция выбросила исключение.                                                                                                     |
 | `status`  | `Ref<'idle' \| 'pending' \| 'success' \| 'error'>`  | Статус вызова: `idle`, `pending`, `success` или `error`.                                                                                                            |
-| `pending` | `Ref<boolean>`                                      | `true`, пока запрос выполняется. С [`experimental.pendingWhenIdle`](/docs/4.x/guide/going-further/experimental-features#pendingwhenidle) также `true`, когда `status` равен `idle` и кэшированных данных нет. |
+| `pending` | `Ref<boolean>`                                      | `true`, пока запрос выполняется. С [`experimental.pendingWhenIdle`](/docs/guide/going-further/experimental-features#pendingwhenidle) также `true`, когда `status` равен `idle` и кэшированных данных нет. |
 | `clear`   | `() => void`                                        | Сбрасывает `data` в `undefined` (или в `options.default()`), `error` в `undefined`, `status` в `idle` и отменяет ожидающие вызовы.                                  |
+
+В продакшене ошибка, выброшенная на сервере, которая не является ни HTTP-ошибкой (например, созданной через [`createError`](/docs/api/utils/create-error)), ни неудачным `$fetch` со статусом ответа, доходит до `error` как общая ошибка `500`, поэтому её сообщение и данные не отправляются в браузер.
 
 ::tip
 Методы `Promise` (`then`, `catch`, `finally`) можно безопасно деструктурировать, если вы не делали `await` возвращаемого значения.
@@ -275,7 +282,11 @@ type AsyncDataOptions<ResT, DataT = ResT> = {
   getCachedData?: (key: string, nuxtApp: NuxtApp, ctx: AsyncDataRequestContext) => DataT | undefined
   timeout?: number
   enabled?: MaybeRefOrGetter<boolean>
+  serialize?: boolean
+  middleware?: AsyncDataMiddleware<ResT>[]
 }
+
+type AsyncDataMiddleware<ResT> = (next: () => Promise<ResT>, ctx: { signal: AbortSignal }) => Promise<ResT>
 
 type AsyncDataRequestContext = {
   /** The reason for this data request */
@@ -301,4 +312,4 @@ interface AsyncDataExecuteOptions {
 type AsyncDataRequestStatus = 'idle' | 'pending' | 'success' | 'error'
 ```
 
-:read-more{to="/docs/4.x/getting-started/data-fetching"}
+:read-more{to="/docs/getting-started/data-fetching"}

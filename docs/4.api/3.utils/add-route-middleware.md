@@ -9,14 +9,14 @@ links:
 ---
 
 ::note
-Маршрутные middleware — это навигационные охранники из папки [`app/middleware/`](/docs/4.x/directory-structure/app/middleware) (если не [переопределено](/docs/4.x/api/nuxt-config#middleware)).
+Маршрутные middleware — это навигационные охранники из папки [`app/middleware/`](/docs/directory-structure/app/middleware) (если не [переопределено](/docs/api/nuxt-config#middleware)).
 ::
 
 ## Тип
 
 ```ts [Signature]
-function addRouteMiddleware (name: string, middleware: RouteMiddleware, options?: AddRouteMiddlewareOptions): void
-function addRouteMiddleware (middleware: RouteMiddleware): void
+function addRouteMiddleware (name: string, middleware: RouteMiddleware, options?: AddRouteMiddlewareOptions): () => void
+function addRouteMiddleware (middleware: RouteMiddleware): () => void
 
 interface AddRouteMiddlewareOptions {
   global?: boolean
@@ -31,7 +31,7 @@ interface AddRouteMiddlewareOptions {
 
 Строка (имя) или функция типа `RouteMiddleware`. Функция получает целевой маршрут `to` и текущий `from` (объекты маршрута Vue).
 
-Подробнее: [свойства объекта маршрута](/docs/4.x/api/composables/use-route).
+Подробнее: [свойства объекта маршрута](/docs/api/composables/use-route).
 
 ### `middleware`
 
@@ -44,6 +44,35 @@ interface AddRouteMiddlewareOptions {
 - **Тип:** `AddRouteMiddlewareOptions`
 
 Необязательный объект. `global: true` — middleware глобальный (применяется при каждой смене маршрута). По умолчанию `false`.
+
+## Возвращаемое значение
+
+`addRouteMiddleware()` возвращает функцию, которая снова удаляет middleware. Это полезно для middleware, которое нужно только часть времени жизни приложения:
+
+```ts [app/plugins/onboarding.ts]
+export default defineNuxtPlugin(() => {
+  const onboarded = useCookie<boolean>('onboarded')
+  if (onboarded.value) {
+    return
+  }
+
+  const unregister = addRouteMiddleware((to) => {
+    if (to.path !== '/onboarding') {
+      return navigateTo('/onboarding')
+    }
+  })
+
+  watch(onboarded, (value) => {
+    if (value) {
+      unregister()
+    }
+  })
+})
+```
+
+Если middleware регистрируется из компонента, вызывайте возвращённую функцию при размонтировании компонента, например через `onScopeDispose(unregister)`. Чтобы перехватывать уход с текущей страницы, используйте [`onBeforeRouteLeave`](https://router.vuejs.org/api/functions/onBeforeRouteLeave.html).
+
+Если удалить именованное middleware, переопределяющее одноимённое из `app/middleware/`, восстанавливается исходное. Если это имя с тех пор зарегистрировали заново с другой функцией, возвращённая функция ничего не делает.
 
 ## Примеры
 

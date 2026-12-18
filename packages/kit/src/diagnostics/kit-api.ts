@@ -36,7 +36,7 @@ export const kitDiagnostics = /* #__PURE__ */ defineDiagnostics({
     },
     NUXT_B8006: {
       why: (p: { cwd: string }) => `No Nuxt version could be found from \`${p.cwd}\`.`,
-      fix: 'Run `npm install nuxt` in your project directory to install Nuxt.',
+      fix: (p: { installCommand: string }) => `Run \`${p.installCommand}\` in your project directory to install Nuxt.`,
       docs: false,
     },
     NUXT_B8007: {
@@ -91,7 +91,7 @@ export const kitDiagnostics = /* #__PURE__ */ defineDiagnostics({
     },
     NUXT_B8017: {
       why: (p: { module: string }) => `The module \`${p.module}\` could not be loaded. It may not be installed.`,
-      fix: (p: { module: string }) => `Run \`npm install ${p.module}\` to install it.`,
+      fix: (p: { installCommand?: string }) => p.installCommand ? `Run \`${p.installCommand}\` to install it.` : 'Check that the module path exists and points to a valid Nuxt module.',
       docs: false,
     },
     NUXT_B8018: {
@@ -102,6 +102,59 @@ export const kitDiagnostics = /* #__PURE__ */ defineDiagnostics({
     NUXT_B8019: {
       why: (p: { phase: string, name: string, error: string }) => `An error occurred while executing the ${p.phase} hook for module \`${p.name}\`: ${p.error}.`,
       fix: 'Check the module\'s install/upgrade hook implementation, or report this issue to the module author.',
+      docs: false,
+    },
+    NUXT_B8020: {
+      why: (p: { module: string, error: string }) => `The module \`${p.module}\` could not be loaded: ${p.error}`,
+      fix: (p: { hint: string, installCommand?: string }) => p.installCommand ? `${p.hint} Alternatively, run \`${p.installCommand}\` and Nuxt will load it through jiti instead.` : p.hint,
+      docs: false,
+    },
+    NUXT_B8021: {
+      why: 'The deprecated `requireModule` helper needs `jiti`, which is an optional peer dependency and is not installed.',
+      fix: 'Use `importModule` instead, which loads the file with the runtime\'s own loader. If the calling code cannot be made async, add `jiti` to your project.',
+      docs: false,
+    },
+    NUXT_B8022: {
+      why: (p: { specifiers: string }) => `Scanning a module for its export names needs a parser (\`${p.specifiers}\`), and neither could be loaded.`,
+      fix: 'Add `oxc-parser` to your project; every supported version of Nuxt already ships a package that can be used here.',
+      docs: false,
+    },
+    NUXT_B8023: {
+      why: (p: { module: string, error: string }) => `The module \`${p.module}\` was loaded through jiti because the runtime could not load it: ${p.error}`,
+      fix: (p: { hint: string, installCommand?: string, local: boolean }) => {
+        const hint = p.local ? p.hint : `Report it to the module author: ${p.hint}`
+        return p.installCommand ? `${hint} Your project does not depend on jiti, so run \`${p.installCommand}\` if you want to keep loading it through jiti.` : hint
+      },
+      docs: false,
+    },
+    NUXT_B8024: {
+      why: (p: { api: string, declared: string, host: string }) => `A \`${p.api}\` registration was skipped because this project's server runs \`${p.host}\`.${p.declared ? ` It provided implementations for \`${p.declared}\`.` : ''}`,
+      fix: 'Provide an implementation the server can run: `nuxt/server` code runs everywhere. Report it to the module author if the module is not your own.',
+      docs: false,
+    },
+    NUXT_B8025: {
+      why: (p: { api: string, value: string }) => `\`${p.api}\` was passed a \`${p.value}\` variant, which is not a server API it accepts.`,
+      fix: (p: { accepted: string }) => `Key the variants by the server API the code is written against (\`${p.accepted}\`), or pass a single path: the registered file's imports say which API it uses.`,
+      docs: false,
+    },
+    NUXT_B8026: {
+      why: (p: { name: string, issues: string }) => `The options for module \`${p.name}\` do not match its schema:\n  - ${p.issues}`,
+      fix: (p: { configKey?: string }) => `${p.configKey ? `Update \`${p.configKey}\` in \`nuxt.config\`, or the inline options passed with the module,` : 'Update the inline options passed with the module'} to match the schema. Report it to the module author if the error is in options you did not set.`,
+      docs: false,
+    },
+    NUXT_B8027: {
+      why: (p: { name: string }) => `Module \`${p.name}\` passes an \`untyped\` schema object to \`schema\` in \`defineNuxtModule()\`. Support for it will be removed in Nuxt 6.`,
+      fix: 'Pass a Standard Schema (such as a Zod, Valibot or ArkType object) to `schema`, or move the default values to `defaults`. Report it to the module author if the module is not your own.',
+      docs: false,
+    },
+    NUXT_B8028: {
+      why: (p: { specifier: string }) => `The Nitro virtual template \`${p.specifier}\` needs the Nuxt instance while Nitro renders it.`,
+      fix: 'Pass the `nuxt` instance from `setup()` to the template instead of calling `useNuxt()` from it. Nuxt falls back to rendering the template in the Nuxt context, which will be removed before Nuxt 5 is released. Report it to the module author if the module is not your own.',
+      docs: false,
+    },
+    NUXT_B8029: {
+      why: (p: { builder: string }) => `This project's server builder (\`${p.builder}\`) does not run Nitro, so \`useNitro()\` has no instance to return.`,
+      fix: 'Use `tryUseNitro()` and skip the Nitro-specific work when it returns nothing, or configure a `server.builder` backed by Nitro.',
       docs: false,
     },
   },

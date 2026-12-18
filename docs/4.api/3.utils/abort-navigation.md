@@ -9,7 +9,7 @@ links:
 ---
 
 ::warning
-`abortNavigation` можно вызывать только внутри [маршрутного middleware](/docs/4.x/directory-structure/app/middleware).
+`abortNavigation` можно вызывать только внутри [маршрутного middleware](/docs/directory-structure/app/middleware).
 ::
 
 ## Тип

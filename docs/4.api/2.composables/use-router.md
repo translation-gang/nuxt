@@ -41,15 +41,13 @@ const router = useRouter()
 ```ts [Пример]
 const router = useRouter()
 
-router.addRoute({ name: 'home', path: '/home', component: Home })
-router.removeRoute('home')
 router.getRoutes()
-router.hasRoute('home')
-router.resolve({ name: 'home' })
+router.hasRoute('index')
+router.resolve({ name: 'index' })
 ```
 
 ::note
-`router.addRoute()` добавляет маршрут в массив и полезен при создании [Nuxt-плагинов](/docs/4.x/directory-structure/app/plugins). `router.push()` сразу выполняет навигацию и удобен на страницах, в компонентах и компосаблах.
+Таблица маршрутов фиксируется при сборке приложения, поэтому `addRoute()` и `removeRoute()` выбрасывают ошибку. Добавляйте маршруты через хук [`pages:extend`](/docs/api/advanced/hooks#nuxt-hooks-build-time) или отключите [`experimental.staticRoutes`](/docs/guide/going-further/experimental-features#staticroutes), чтобы менять таблицу маршрутов в runtime.
 ::
 
 ## History API
@@ -57,8 +55,8 @@ router.resolve({ name: 'home' })
 - [`back()`](https://router.vuejs.org/api/interfaces/router#back-): назад по истории (аналог `router.go(-1)`).
 - [`forward()`](https://router.vuejs.org/api/interfaces/router#forward-): вперёд по истории (аналог `router.go(1)`).
 - [`go()`](https://router.vuejs.org/api/interfaces/router#go-): перемещение по истории без ограничений `back()`/`forward()`.
-- [`push()`](https://router.vuejs.org/api/interfaces/router#push-): программная навигация с добавлением записи в историю. **Рекомендуется использовать [`navigateTo`](/docs/4.x/api/utils/navigate-to).**
-- [`replace()`](https://router.vuejs.org/api/interfaces/router#replace-): программная навигация с заменой текущей записи в истории. **Рекомендуется использовать [`navigateTo`](/docs/4.x/api/utils/navigate-to).**
+- [`push()`](https://router.vuejs.org/api/interfaces/router#push-): программная навигация с добавлением записи в историю. **Рекомендуется использовать [`navigateTo`](/docs/api/utils/navigate-to).**
+- [`replace()`](https://router.vuejs.org/api/interfaces/router#replace-): программная навигация с заменой текущей записи в истории. **Рекомендуется использовать [`navigateTo`](/docs/api/utils/navigate-to).**
 
 ```ts [Пример]
 const router = useRouter()
@@ -80,7 +78,7 @@ router.replace({ hash: '#bio' })
 
 В Nuxt для этого удобнее использовать **route middleware**.
 
-:read-more{to="/docs/4.x/directory-structure/app/middleware"}
+:read-more{to="/docs/directory-structure/app/middleware"}
 
 ## Промисы и обработка ошибок
 
@@ -91,4 +89,4 @@ router.replace({ hash: '#bio' })
 
 ## Универсальный роутер
 
-Если директории `app/pages/` нет, [`useRouter`](/docs/4.x/api/composables/use-router) вернёт универсальный экземпляр роутера с похожими методами; не все возможности могут поддерживаться или вести себя так же, как в `vue-router`.
+Если директории `app/pages/` нет, [`useRouter`](/docs/api/composables/use-router) вернёт универсальный экземпляр роутера с похожими методами; не все возможности могут поддерживаться или вести себя так же, как в `vue-router`.

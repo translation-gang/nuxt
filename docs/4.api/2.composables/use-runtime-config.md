@@ -17,12 +17,14 @@ const config = useRuntimeConfig()
 ```
 
 ```ts [server/api/foo.ts]
+import { defineEventHandler, useRuntimeConfig } from 'nuxt/server'
+
 export default defineEventHandler((event) => {
   const config = useRuntimeConfig()
 })
 ```
 
-:read-more{to="/docs/4.x/guide/going-further/runtime-config"}
+:read-more{to="/docs/guide/going-further/runtime-config"}
 
 ## Определение runtime-конфига
 
@@ -48,13 +50,15 @@ export default defineNuxtConfig({
 Переменные, доступные только на сервере, задаются в `runtimeConfig`. Переменные для клиента и сервера — в `runtimeConfig.public`.
 ::
 
-:read-more{to="/docs/4.x/guide/going-further/runtime-config"}
+:read-more{to="/docs/guide/going-further/runtime-config"}
 
 ## Доступ к runtime-конфигу
 
 Для доступа используйте компосабл `useRuntimeConfig()`:
 
 ```ts [server/api/test.ts]
+import { defineEventHandler, useRuntimeConfig } from 'nuxt/server'
+
 export default defineEventHandler(async (event) => {
   const config = useRuntimeConfig()
 
@@ -76,7 +80,7 @@ export default defineEventHandler(async (event) => {
 
 Значения runtime-конфига можно переопределить переменными окружения с префиксом `NUXT_`.
 
-:read-more{to="/docs/4.x/guide/going-further/runtime-config"}
+:read-more{to="/docs/guide/going-further/runtime-config"}
 
 ### Файл `.env`
 
@@ -95,11 +99,11 @@ NUXT_API_SECRET = "123"
 В **production runtime** используйте переменные окружения платформы; `.env` не используется.
 ::
 
-:read-more{to="/docs/4.x/directory-structure/env"}
+:read-more{to="/docs/directory-structure/env"}
 
 ## Пространство имён `app`
 
-В runtime-конфиге Nuxt использует пространство `app` с ключами `baseURL` и `cdnURL`. Их можно переопределить через переменные окружения.
+Nuxt использует в runtime-конфиге пространство имён `app` с ключами, включая `baseURL` и `cdnURL`. `cdnURL` можно задать в runtime переменной окружения, а `baseURL` применяется при сборке приложения.
 
 ::note
 Это зарезервированное пространство; не добавляйте в него свои ключи.
@@ -107,9 +111,15 @@ NUXT_API_SECRET = "123"
 
 ### `app.baseURL`
 
-По умолчанию `baseURL` — `'/'`.
+По умолчанию `baseURL` — `'/'`. Он применяется при сборке приложения, поэтому задавайте его в `nuxt.config` или собирайте с переменной окружения `NUXT_APP_BASE_URL`.
 
-Изменить можно через переменную окружения `NUXT_APP_BASE_URL`. Значение доступно как `config.app.baseURL`:
+Чтобы задать его на уже запущенном сервере, включите `experimental.runtimeBaseURL` и запустите сервер с переменной окружения:
+
+```bash
+NUXT_APP_BASE_URL=/prefix/ node .output/server/index.mjs
+```
+
+Затем новый base URL доступен через `config.app.baseURL`:
 
 ```ts [/plugins/my-plugin.ts]
 export default defineNuxtPlugin((NuxtApp) => {
@@ -127,6 +137,8 @@ export default defineNuxtPlugin((NuxtApp) => {
 Для раздачи статики из `.output/public` через свой CDN используйте переменную `NUXT_APP_CDN_URL`. URL доступен как `config.app.cdnURL`.
 
 ```ts [server/api/foo.ts]
+import { defineEventHandler, useRuntimeConfig } from 'nuxt/server'
+
 export default defineEventHandler((event) => {
   const config = useRuntimeConfig()
 
@@ -135,4 +147,4 @@ export default defineEventHandler((event) => {
 })
 ```
 
-:read-more{to="/docs/4.x/guide/going-further/runtime-config"}
+:read-more{to="/docs/guide/going-further/runtime-config"}

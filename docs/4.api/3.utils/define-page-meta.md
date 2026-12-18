@@ -18,7 +18,7 @@ definePageMeta({
 </script>
 ```
 
-:read-more{to="/docs/4.x/directory-structure/app/pages#page-metadata"}
+:read-more{to="/docs/directory-structure/app/pages#page-metadata"}
 
 ## Тип
 
@@ -76,7 +76,7 @@ interface PageMeta {
   **`groups`** :badge[v4.3]{color="info" size="xs" class="align-middle"}
 
   - **Тип**: `string[]`
-  Группы маршрутов по структуре папок. Заполняется автоматически для [route groups](/docs/4.x/guide/directory-structure/app/pages#route-groups).
+  Группы маршрутов по структуре папок. Заполняется автоматически для [route groups](/docs/4.x/directory-structure/app/pages#route-groups).
 
   **`keepalive`**
 
@@ -140,7 +140,8 @@ interface PageMeta {
   **`[key: string]`**
 
   - **Тип**: `any`
-  Произвольные метаданные. Типы можно расширить [через augmentation](/docs/4.x/directory-structure/app/pages/#typing-custom-metadata).
+
+    Помимо перечисленных свойств можно задавать **кастомные** метаданные. Для типобезопасности [расширьте тип объекта `meta`](/docs/4.x/directory-structure/app/pages/#typing-custom-metadata).
 
 ## Примеры
 
@@ -275,4 +276,4 @@ const props = defineProps<{
 Пропсы лейаута, заданные через `definePageMeta`, полностью типизированы на основе `defineProps` лейаута. В редакторе будут доступны автодополнение и проверка типов.
 ::
 
-:read-more{to="/docs/4.x/directory-structure/app/layouts#passing-props-to-layouts"}
+:read-more{to="/docs/directory-structure/app/layouts#passing-props-to-layouts"}

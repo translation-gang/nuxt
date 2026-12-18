@@ -8,11 +8,11 @@ links:
     size: xs
 ---
 
-`useLazyFetch` — обёртка над [`useFetch`](/docs/4.x/api/composables/use-fetch) с опцией `lazy: true`: навигация выполняется до завершения загрузки.
+`useLazyFetch` — обёртка над [`useFetch`](/docs/api/composables/use-fetch) с опцией `lazy: true`: навигация выполняется до завершения загрузки.
 
 ## Использование
 
-По умолчанию [`useFetch`](/docs/4.x/api/composables/use-fetch) блокирует переход до завершения загрузки. `useLazyFetch` не блокирует: переход происходит сразу, данные подгружаются в фоне.
+По умолчанию [`useFetch`](/docs/api/composables/use-fetch) блокирует переход до завершения загрузки. `useLazyFetch` не блокирует: переход происходит сразу, данные подгружаются в фоне.
 
 ```vue [app/pages/index.vue]
 <script setup lang="ts">
@@ -35,7 +35,7 @@ const { status, data: posts } = await useLazyFetch('/api/posts')
 ```
 
 ::note
-Сигнатура `useLazyFetch` совпадает с [`useFetch`](/docs/4.x/api/composables/use-fetch).
+Сигнатура `useLazyFetch` совпадает с [`useFetch`](/docs/api/composables/use-fetch).
 ::
 
 ::warning
@@ -56,21 +56,21 @@ export function useLazyFetch<ResT, ErrorT = NuxtError<unknown>, DataT = ResT> (
 ```
 
 ::note
-`useLazyFetch` эквивалентен `useFetch` с опцией `lazy: true`. Полные типы — в [`useFetch`](/docs/4.x/api/composables/use-fetch).
+`useLazyFetch` эквивалентен `useFetch` с опцией `lazy: true`. Полные типы — в [`useFetch`](/docs/api/composables/use-fetch).
 ::
 
 ## Параметры
 
-Те же, что у [`useFetch`](/docs/4.x/api/composables/use-fetch):
+Те же, что у [`useFetch`](/docs/api/composables/use-fetch):
 
 - `URL`: URL или объект запроса.
-- `options`: опции как у [`useFetch`](/docs/4.x/api/composables/use-fetch#parameters), при этом `lazy` автоматически `true`.
+- `options`: опции как у [`useFetch`](/docs/api/composables/use-fetch#parameters), при этом `lazy` автоматически `true`.
 
-:read-more{to="/docs/4.x/api/composables/use-fetch#parameters"}
+:read-more{to="/docs/api/composables/use-fetch#parameters"}
 
 ## Возвращаемые значения
 
-Тот же объект `AsyncData`, что и у [`useFetch`](/docs/4.x/api/composables/use-fetch):
+Тот же объект `AsyncData`, что и у [`useFetch`](/docs/api/composables/use-fetch):
 
 | Имя      | Тип                                                | Описание |
 |----------|----------------------------------------------------|----------|
@@ -79,10 +79,10 @@ export function useLazyFetch<ResT, ErrorT = NuxtError<unknown>, DataT = ResT> (
 | `execute`| то же                                              | Алиас для `refresh`. |
 | `error`  | `Ref<ErrorT \| undefined>`                          | Ошибка при сбое загрузки. |
 | `status` | `Ref<'idle' \| 'pending' \| 'success' \| 'error'>` | Статус запроса. |
-| `pending`| `Ref<boolean>`                                     | `true`, пока запрос выполняется. См. [`useFetch`](/docs/4.x/api/composables/use-fetch#return-values). |
+| `pending`| `Ref<boolean>`                                     | `true`, пока запрос выполняется. См. [`useFetch`](/docs/api/composables/use-fetch#return-values). |
 | `clear`  | `() => void`                                       | Сброс данных, ошибки, статуса и отмена запросов. |
 
-:read-more{to="/docs/4.x/api/composables/use-fetch#return-values"}
+:read-more{to="/docs/api/composables/use-fetch#return-values"}
 
 ## Примеры
 
@@ -114,4 +114,4 @@ watch(posts, (newPosts) => {
 </template>
 ```
 
-:read-more{to="/docs/4.x/getting-started/data-fetching"}
+:read-more{to="/docs/getting-started/data-fetching"}

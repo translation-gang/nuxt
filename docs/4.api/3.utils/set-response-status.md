@@ -8,10 +8,16 @@ links:
     size: xs
 ---
 
-`setResponseStatus` задаёт код ответа (и при необходимости `statusText`).
+Nuxt предоставляет композаблы и утилиты для полноценной поддержки server-side rendering.
+
+`setResponseStatus` задаёт код ответа (и при необходимости `statusText`) для рендеримой страницы.
 
 ::important
 Вызывать можно только в [контексте Nuxt](/docs/4.x/guide/going-further/nuxt-app#the-nuxt-context).
+::
+
+::tip
+В серверном коде, например в серверном маршруте, импортируйте [`setResponseStatus`](/docs/4.x/api/server/response#setresponsestatus) из `nuxt/server`.
 ::
 
 ```ts
@@ -28,4 +34,4 @@ if (event) {
 В браузере вызов не имеет эффекта.
 ::
 
-:read-more{to="/docs/4.x/getting-started/error-handling"}
+:read-more{to="/docs/getting-started/error-handling"}

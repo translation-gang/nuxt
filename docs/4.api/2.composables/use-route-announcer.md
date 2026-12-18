@@ -14,8 +14,10 @@ links:
 
 ## Описание
 
-Композабл следит за изменением заголовка страницы и обновляет сообщение для скринридеров. Используется в [`<NuxtRouteAnnouncer>`](/docs/4.x/api/components/nuxt-route-announcer), поведение настраивается.
+Композабл следит за изменением заголовка страницы и обновляет сообщение для скринридеров. Используется в [`<NuxtRouteAnnouncer>`](/docs/api/components/nuxt-route-announcer), поведение настраивается.
 Подключается к хуку Unhead `dom:rendered`, читает заголовок страницы и задаёт его как сообщение для озвучивания.
+
+:read-more{title="Доступность в Nuxt" to="/docs/guide/best-practices/accessibility#route-announcements"}
 
 ## Параметры
 
@@ -58,5 +60,5 @@ const { message, politeness, set, polite, assertive } = useRouteAnnouncer({
 ```
 
 ::callout
-Для объявления динамических изменений контента на странице (валидация форм, тосты, состояния загрузки) используйте [`useAnnouncer`](/docs/4.x/api/composables/use-announcer).
+Для объявления динамических изменений контента на странице (валидация форм, тосты, состояния загрузки) используйте [`useAnnouncer`](/docs/api/composables/use-announcer).
 ::

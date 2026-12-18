@@ -2,13 +2,12 @@ import type { Component, DefineSetupFnComponent, PropType, RendererNode, SlotsTy
 import { Fragment, Teleport, computed, createStaticVNode, createVNode, defineComponent, getCurrentInstance, h, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, toRaw, watch, withMemo } from 'vue'
 import { debounce } from 'perfect-debounce'
 import type { ActiveHeadEntry, SerializableHead } from '@unhead/vue'
-import { randomUUID } from 'uncrypto'
 import { joinURL } from 'ufo'
 
-import type { NuxtIslandResponse } from '../types'
+import type { NuxtAppLiterals, NuxtIslandResponse } from '../types'
 import { useNuxtApp } from '../nuxt'
 import { createError } from '../composables/error'
-import { prerenderRoutes, useRequestEvent } from '../composables/ssr'
+import { prerenderRoutes, useRequestFetch } from '../composables/ssr'
 import { injectHead } from '../composables/head'
 import { getFragmentHTML, isEndFragment, isStartFragment } from './utils'
 import { getIslandHash, serializeIslandProps } from '../island-hash'
@@ -19,13 +18,14 @@ import { $fetch } from '#build/fetch'
 
 const pKey = '_islandPromises'
 const SSR_UID_RE = /data-island-uid="([^"]*)"/
-const DATA_ISLAND_UID_RE = /data-island-uid(="")?(?!="[^"])/g
+const DATA_ISLAND_UID_RE = /(?<=<[^<>"]*(?:"[^"]*"[^<>"]*)*\s)data-island-uid(="")?(?=[\s/>])/g
 const SLOTNAME_RE = /data-island-slot="([^"]*)"/g
 const SLOT_FALLBACK_RE = / data-island-slot="([^"]*)"[^>]*>/g
 const ISLAND_SCOPE_ID_RE = /^<[^> ]*/
+const VUE_SCOPE_ID_RE = /^data-v-[\w-]+$/
 
 let id = 1
-const getId = import.meta.client ? () => (id++).toString() : randomUUID
+const getId = import.meta.client ? () => (id++).toString() : crypto.randomUUID.bind(crypto)
 
 const components = import.meta.client ? new Map<string, Component>() : undefined
 
@@ -38,7 +38,7 @@ async function loadComponents (source = appBaseURL, paths: NuxtIslandResponse['c
     if (!(components!.has(component))) {
       promises.push((async () => {
         const chunkSource = joinURL(source, item.chunk)
-        const c = await import(/* @vite-ignore */ chunkSource).then(m => m.default || m)
+        const c = await import(/* webpackIgnore: true */ /* @vite-ignore */ chunkSource).then(m => m.default || m)
         components!.set(component, c)
       })())
     }
@@ -48,7 +48,7 @@ async function loadComponents (source = appBaseURL, paths: NuxtIslandResponse['c
 }
 
 interface NuxtIslandProps {
-  name: string
+  name: NuxtAppLiterals['islandName']
   lazy?: boolean
   props?: Record<string, any>
   context?: Record<string, any>
@@ -107,7 +107,7 @@ const NuxtIsland = defineComponent({
     const serializedProps = computed(() => serializeIslandProps(props.props))
     const hashId = computed(() => getIslandHash({ name: props.name, props: serializedProps.value, context: props.context, source: props.source }))
     const instance = getCurrentInstance()!
-    const event = useRequestEvent()
+    const islandFetch = import.meta.server ? useRequestFetch() : $fetch
 
     let activeHead: ActiveHeadEntry<SerializableHead>
 
@@ -182,7 +182,11 @@ const NuxtIsland = defineComponent({
       let html = ssrHTML.value
 
       if (props.scopeId) {
-        html = html.replace(ISLAND_SCOPE_ID_RE, full => full + ' ' + props.scopeId)
+        if (VUE_SCOPE_ID_RE.test(props.scopeId)) {
+          html = html.replace(ISLAND_SCOPE_ID_RE, full => full + ' ' + props.scopeId)
+        } else if (import.meta.dev) {
+          renderDiagnostics.NUXT_E4019({ scopeId: props.scopeId })
+        }
       }
 
       if (import.meta.client && !canLoadClientComponent.value) {
@@ -213,12 +217,11 @@ const NuxtIsland = defineComponent({
 
       const url = remoteComponentIslands && props.source ? joinURL(props.source, `/__nuxt_island/${key}.json`) : `/__nuxt_island/${key}.json`
       if (import.meta.server && import.meta.prerender) {
-        // Hint to Nitro to prerender the island component
         nuxtApp.runWithContext(() => prerenderRoutes(url))
       }
       // TODO: Validate response
       // $fetch handles `app.baseURL` for relative URLs
-      const r = await $fetch.raw<NuxtIslandResponse>(url, {
+      const r = await islandFetch.raw<NuxtIslandResponse>(url, {
         // custom island sources should not be resolved against `app.baseURL` (#23093)
         ...(props.source ? { baseURL: '' } : {}),
         query: {
@@ -228,18 +231,20 @@ const NuxtIsland = defineComponent({
         responseType: 'json',
         ignoreResponseError: true,
       })
+      // the island render is a separate request, so its hints only reach the page that
+      // embedded it over the wire, including when the render failed part-way
+      // TODO: support passing on more headers
+      if (import.meta.server && import.meta.prerender) {
+        const hints = r.headers.get('x-nuxt-prerender')
+        if (hints) {
+          nuxtApp.runWithContext(() => prerenderRoutes(hints.split(',').map(hint => decodeURIComponent(hint.trim()))))
+        }
+      }
       if (!r.ok) {
         throw createError({ status: r.status, statusText: r.statusText })
       }
       try {
         const result = r._data!
-        // TODO: support passing on more headers
-        if (import.meta.server && import.meta.prerender) {
-          const hints = r.headers.get('x-nitro-prerender')
-          if (hints) {
-            event!.res.headers.append('x-nitro-prerender', hints)
-          }
-        }
         setPayload(key, result)
         return result
       } catch (e: any) {
@@ -350,11 +355,25 @@ const NuxtIsland = defineComponent({
           if (uid.value && html.value && (import.meta.server || props.lazy ? canTeleport : (mounted.value || instance.vnode?.el))) {
             for (const slot in slots) {
               if (availableSlots.value.has(slot)) {
+                const slotPayload = payloads.slots?.[slot]
+                const scopeId = slotPayload?.scopeId
+                // the scope id can come from a remote island, so it has to be validated
+                const slotScopeId = scopeId && VUE_SCOPE_ID_RE.test(scopeId) ? `${scopeId}-s` : undefined
                 teleports.push(createVNode(Teleport,
                   // use different selectors for even and odd teleportKey to force trigger the teleport
                   { to: import.meta.client ? `${isKeyOdd ? 'div' : ''}[data-island-uid="${uid.value}"][data-island-slot="${slot}"]` : `uid=${uid.value};slot=${slot}` },
-                  { default: () => (payloads.slots?.[slot]?.props?.length ? payloads.slots[slot].props : [{}]).map((data: any) => slots[slot]?.(data)) }),
-                )
+                  { default: () => (slotPayload?.props?.length ? slotPayload.props : [{}]).map((data) => {
+                    const content = slots[slot]?.(data)
+                    if (!slotScopeId) {
+                      return content
+                    }
+                    // Vue only reads `slotScopeIds` off a fragment, and normally adds it in
+                    // `renderSlot`, which runs inside the scoped component rather than here.
+                    const fragment: VNode & { slotScopeIds?: string[] } = createVNode(Fragment, null, content)
+                    fragment.slotScopeIds = [slotScopeId]
+                    return fragment
+                  }) },
+                ))
               }
             }
             if (selectiveClient) {
@@ -362,7 +381,7 @@ const NuxtIsland = defineComponent({
                 if (payloads.components) {
                   for (const [id, info] of Object.entries(payloads.components)) {
                     const { html, slots, uid: targetUID = uid.value } = info
-                    let replaced = html.replaceAll('data-island-uid', `data-island-uid="${uid.value}"`)
+                    let replaced = html.replaceAll(DATA_ISLAND_UID_RE, `data-island-uid="${uid.value}"`)
                     for (const slot in slots) {
                       replaced = replaced.replaceAll(`data-island-slot="${slot}">`, full => full + slots[slot])
                     }

@@ -1,6 +1,7 @@
 ---
 title: 'reloadNuxtApp'
 description: "Полная перезагрузка страницы."
+minimalVersion: "3.3"
 links:
   - label: Source
     icon: i-simple-icons-github

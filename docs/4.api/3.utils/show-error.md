@@ -28,4 +28,4 @@ showError({
 `showError` вызывает хук `app:error`.
 ::
 
-:read-more{to="/docs/4.x/getting-started/error-handling"}
+:read-more{to="/docs/getting-started/error-handling"}

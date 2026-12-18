@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { hash } from 'ohash'
 import { filterIslandProps, getIslandHash, serializeIslandProps } from '#app/island-hash'
+import { findReservedRootIslandPropKey, findUnsafeIslandPropKey } from '#app/island-props'
 
 describe('filterIslandProps', () => {
   it('returns an empty object for nullish input', () => {
@@ -60,21 +60,22 @@ describe('serializeIslandProps', () => {
 })
 
 describe('getIslandHash', () => {
-  it('matches the ohash-based shape the client embeds in the URL', () => {
-    const name = 'PureComponent'
-    const serializedProps = '{"count":3,"label":"hi"}'
-    const context = { url: '/foo' }
-    const expected = hash([name, JSON.parse(serializedProps), context, undefined]).replace(/[-_]/g, '')
-    expect(getIslandHash({ name, props: serializedProps, context })).toBe(expected)
+  it('does not collide for props whose string values contain serialization delimiters', () => {
+    const note = '<img src=x onerror="document.body.dataset.collision=\'executed\'">'
+    const a = getIslandHash({ name: 'X', props: { html: '', note } })
+    const b = getIslandHash({ name: 'X', props: { html: `',note:'${note}` } })
+    expect(a).not.toBe(b)
   })
 
-  // External island clients (e.g. `@nuxtjs/og-image`) hash the plain props object and send
-  // `JSON.stringify(props)`; that hash must still validate when the round-trip is identity.
-  it('matches a client that hashes the props object directly', () => {
-    const name = 'OgImageCommunityNuxtSeoSatori'
-    const props = { title: 'Hello World' }
-    const objectHash = hash([name, props, {}, undefined]).replace(/[-_]/g, '')
-    expect(getIslandHash({ name, props: JSON.stringify(props) })).toBe(objectHash)
+  it('does not collide for keys containing serialization delimiters', () => {
+    const a = getIslandHash({ name: 'X', props: { a: 1, b: 2 } })
+    const b = getIslandHash({ name: 'X', props: { 'a:1,b': 2 } })
+    expect(a).not.toBe(b)
+  })
+
+  it('does not depend on property order', () => {
+    expect(getIslandHash({ name: 'X', props: '{"a":1,"b":{"c":2,"d":3}}', context: { y: '1', x: '2' } }))
+      .toBe(getIslandHash({ name: 'X', props: '{"b":{"d":3,"c":2},"a":1}', context: { x: '2', y: '1' } }))
   })
 
   it('agrees whether props are passed as an object or as the serialized string', () => {
@@ -85,8 +86,7 @@ describe('getIslandHash', () => {
   // #35349
   it('is stable across the JSON round-trip for dropped values', () => {
     const serialized = serializeIslandProps({ label: 'hi', onClick: () => {}, missing: undefined })
-    const objectHash = hash(['X', { label: 'hi' }, {}, undefined]).replace(/[-_]/g, '')
-    expect(getIslandHash({ name: 'X', props: serialized })).toBe(objectHash)
+    expect(getIslandHash({ name: 'X', props: serialized })).toBe(getIslandHash({ name: 'X', props: { label: 'hi' } }))
   })
 
   // The server hashes attacker-controllable query input before validating it.
@@ -123,5 +123,115 @@ describe('getIslandHash', () => {
       const h = getIslandHash({ name: 'Comp', props: JSON.stringify({ i, salt: `${i}-${i}` }) })
       expect(h).not.toMatch(/[-_]/)
     }
+  })
+})
+
+describe('findUnsafeIslandPropKey', () => {
+  it('returns undefined for null and undefined', () => {
+    expect(findUnsafeIslandPropKey(null)).toBeUndefined()
+    expect(findUnsafeIslandPropKey(undefined)).toBeUndefined()
+  })
+
+  it('returns undefined for primitives', () => {
+    expect(findUnsafeIslandPropKey(42)).toBeUndefined()
+    expect(findUnsafeIslandPropKey('hello')).toBeUndefined()
+    expect(findUnsafeIslandPropKey(true)).toBeUndefined()
+  })
+
+  it('returns undefined for plain objects without a template key', () => {
+    expect(findUnsafeIslandPropKey({ foo: 1, bar: 'baz' })).toBeUndefined()
+    expect(findUnsafeIslandPropKey({ content: { title: 'Hello' }, items: [{ label: 'One' }] })).toBeUndefined()
+  })
+
+  it('returns undefined for arrays without a template key', () => {
+    expect(findUnsafeIslandPropKey([1, 2, 3])).toBeUndefined()
+    expect(findUnsafeIslandPropKey([{ ok: true }])).toBeUndefined()
+  })
+
+  it('returns the template key at the top level', () => {
+    expect(findUnsafeIslandPropKey({ template: '<div>evil</div>' })).toBe('template')
+  })
+
+  it('returns the template key when nested in an object', () => {
+    expect(findUnsafeIslandPropKey({ as: { template: '<div />' } })).toBe('template')
+  })
+
+  it('returns the template key when nested in an array', () => {
+    expect(findUnsafeIslandPropKey({ items: [{ id: 1 }, { template: 'evil' }] })).toBe('template')
+  })
+
+  it('does not match keys that merely contain template as a substring', () => {
+    expect(findUnsafeIslandPropKey({ template_id: 42, pretemplate: true })).toBeUndefined()
+  })
+
+  it('only considers own enumerable properties', () => {
+    const inherited = Object.create({ template: '<div />' })
+    inherited.label = 'safe'
+    expect(findUnsafeIslandPropKey({ inherited })).toBeUndefined()
+  })
+
+  it('handles circular values without infinite loop', () => {
+    const value: Record<string, unknown> = {}
+    value.self = value
+    expect(findUnsafeIslandPropKey(value)).toBeUndefined()
+  })
+})
+
+describe('findReservedRootIslandPropKey', () => {
+  const undeclared = {}
+
+  it('returns undefined for nullish, primitives, and arrays', () => {
+    expect(findReservedRootIslandPropKey(null, undeclared)).toBeUndefined()
+    expect(findReservedRootIslandPropKey(undefined, undeclared)).toBeUndefined()
+    expect(findReservedRootIslandPropKey('as', undeclared)).toBeUndefined()
+    expect(findReservedRootIslandPropKey([{ as: 'iframe' }], undeclared)).toBeUndefined()
+  })
+
+  it('returns the reserved key when the island does not declare `as`', () => {
+    expect(findReservedRootIslandPropKey({ as: 'iframe' }, undeclared)).toBe('as')
+    expect(findReservedRootIslandPropKey({ as: { some: 'object' }, other: 1 }, undeclared)).toBe('as')
+    expect(findReservedRootIslandPropKey({ as: 'iframe' }, { props: { other: String } })).toBe('as')
+    expect(findReservedRootIslandPropKey({ as: 'iframe' }, { props: ['other'] })).toBe('as')
+  })
+
+  it('allows `as` when the island declares it', () => {
+    expect(findReservedRootIslandPropKey({ as: 'iframe' }, { props: { as: String } })).toBeUndefined()
+    expect(findReservedRootIslandPropKey({ as: 'iframe' }, { props: ['as'] })).toBeUndefined()
+  })
+
+  it('allows `as` when the island opts out of attribute inheritance', () => {
+    expect(findReservedRootIslandPropKey({ as: 'iframe' }, { inheritAttrs: false })).toBeUndefined()
+  })
+
+  it('returns `as` for a `^`-prefixed key even when the unprefixed prop is declared', () => {
+    expect(findReservedRootIslandPropKey({ '^as': 'iframe' }, undeclared)).toBe('as')
+    expect(findReservedRootIslandPropKey({ '^as': 'iframe' }, { props: ['as'] })).toBe('as')
+    expect(findReservedRootIslandPropKey({ '^as': 'iframe' }, { inheritAttrs: false })).toBeUndefined()
+  })
+
+  it('ignores `as` nested below the top level', () => {
+    expect(findReservedRootIslandPropKey({ user: { as: 'iframe' } }, undeclared)).toBeUndefined()
+    expect(findReservedRootIslandPropKey({ items: [{ as: 'iframe' }] }, undeclared)).toBeUndefined()
+  })
+
+  it('returns `hasOwnProperty` when the island does not declare it', () => {
+    expect(findReservedRootIslandPropKey({ hasOwnProperty: 'x' }, undeclared)).toBe('hasOwnProperty')
+    expect(findReservedRootIslandPropKey({ '^hasOwnProperty': 'x' }, undeclared)).toBe('hasOwnProperty')
+    expect(findReservedRootIslandPropKey({ title: 'ok', hasOwnProperty: 'x' }, { props: ['title'] })).toBe('hasOwnProperty')
+  })
+
+  it('returns `hasOwnProperty` when the island opts out of attribute inheritance', () => {
+    expect(findReservedRootIslandPropKey({ hasOwnProperty: 'x' }, { inheritAttrs: false })).toBe('hasOwnProperty')
+    expect(findReservedRootIslandPropKey({ '^hasOwnProperty': 'x' }, { inheritAttrs: false })).toBe('hasOwnProperty')
+    expect(findReservedRootIslandPropKey({ as: 'div', hasOwnProperty: 'x' }, { inheritAttrs: false })).toBe('hasOwnProperty')
+  })
+
+  it('allows `hasOwnProperty` when the island declares it', () => {
+    expect(findReservedRootIslandPropKey({ hasOwnProperty: 'x' }, { props: ['hasOwnProperty'] })).toBeUndefined()
+    expect(findReservedRootIslandPropKey({ hasOwnProperty: 'x' }, { props: { hasOwnProperty: String }, inheritAttrs: false })).toBeUndefined()
+  })
+
+  it('does not match keys that merely contain `as`', () => {
+    expect(findReservedRootIslandPropKey({ aside: 1, hasChildren: true, canvas: 'x' }, undeclared)).toBeUndefined()
   })
 })

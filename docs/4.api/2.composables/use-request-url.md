@@ -11,9 +11,13 @@ links:
 `useRequestURL` — хелпер, возвращающий [объект URL](https://developer.mozilla.org/en-US/docs/Web/API/URL/URL), работающий и на сервере, и на клиенте.
 
 ::important
-При [гибридном рендеринге](/docs/4.x/guide/concepts/rendering#hybrid-rendering) с кэшированием заголовки входящего запроса при отдаче закэшированного ответа через [кэш Nitro](https://nitro.build/guide/cache) отбрасываются — в том числе для `useRequestURL` (например, `host` может стать `localhost`).
+При [гибридном рендеринге](/docs/guide/concepts/rendering#hybrid-rendering) с кэшированием заголовки входящего запроса при отдаче закэшированного ответа через [кэш Nitro](https://nitro.build/guide/cache) отбрасываются — в том числе для `useRequestURL` (например, `host` может стать `localhost`).
 
 Опция [`cache.varies`](https://nitro.build/guide/cache#options) позволяет указать заголовки, учитываемые при кэшировании и отдаче (например, `host` и `x-forwarded-host` для мультитенантных окружений).
+::
+
+::note
+If you have set [`app.baseURL`](/docs/api/nuxt-config#baseurl), the path returned on the server is relative to it, so `/base/about` is served as `/about`. On the client, `useRequestURL` reads `window.location`, which includes the base URL.
 ::
 
 ::code-group

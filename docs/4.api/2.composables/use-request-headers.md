@@ -8,7 +8,7 @@ links:
     size: xs
 ---
 
-Встроенный композабл [`useRequestHeaders`](/docs/4.x/api/composables/use-request-headers) даёт доступ к заголовкам входящего запроса в страницах, компонентах и плагинах.
+Встроенный композабл [`useRequestHeaders`](/docs/api/composables/use-request-headers) даёт доступ к заголовкам входящего запроса в страницах, компонентах и плагинах.
 
 ```ts
 // все заголовки запроса

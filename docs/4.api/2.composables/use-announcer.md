@@ -14,7 +14,7 @@ links:
 
 ## Описание
 
-Композабл для озвучивания программ чтения с экрана при изменении контента. В отличие от [`useRouteAnnouncer`](/docs/4.x/api/composables/use-route-announcer), который автоматически озвучивает смену маршрута, `useAnnouncer` даёт ручной контроль над тем, что и когда озвучивать.
+Композабл для озвучивания программ чтения с экрана при изменении контента. В отличие от [`useRouteAnnouncer`](/docs/api/composables/use-route-announcer), который автоматически озвучивает смену маршрута, `useAnnouncer` даёт ручной контроль над тем, что и когда озвучивать.
 
 Подходит для обновлений на странице: валидация форм, асинхронные операции, уведомления и изменения контента в реальном времени.
 
@@ -120,9 +120,9 @@ watch(results, (newResults) => {
 ```
 
 ::callout
-Чтобы сообщения попадали в DOM, в приложении должен быть добавлен компонент [`<NuxtAnnouncer>`](/docs/4.x/api/components/nuxt-announcer).
+Чтобы сообщения попадали в DOM, в приложении должен быть добавлен компонент [`<NuxtAnnouncer>`](/docs/api/components/nuxt-announcer).
 ::
 
 ::callout
-Для автоматического озвучивания смены маршрута/страницы используйте [`useRouteAnnouncer`](/docs/4.x/api/composables/use-route-announcer) вместе с компонентом [`<NuxtRouteAnnouncer>`](/docs/4.x/api/components/nuxt-route-announcer).
+Для автоматического озвучивания смены маршрута/страницы используйте [`useRouteAnnouncer`](/docs/api/composables/use-route-announcer) вместе с компонентом [`<NuxtRouteAnnouncer>`](/docs/api/components/nuxt-route-announcer).
 ::
