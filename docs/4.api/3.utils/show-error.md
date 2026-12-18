@@ -8,7 +8,7 @@ links:
     size: xs
 ---
 
-В [контексте Nuxt](/docs/4.x/guide/going-further/nuxt-app#the-nuxt-context) `showError` показывает полноэкранную страницу ошибки.
+В [контексте Nuxt](/docs/guide/going-further/nuxt-app#the-nuxt-context) `showError` показывает полноэкранную страницу ошибки.
 
 **Параметры:**
 
@@ -22,7 +22,7 @@ showError({
 })
 ```
 
-Ошибка записывается в состояние через [`useError()`](/docs/4.x/api/composables/use-error) — общее реактивное состояние для SSR и компонентов.
+Ошибка записывается в состояние через [`useError()`](/docs/api/composables/use-error) — общее реактивное состояние для SSR и компонентов.
 
 ::tip
 `showError` вызывает хук `app:error`.

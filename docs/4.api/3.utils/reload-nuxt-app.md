@@ -15,7 +15,7 @@ links:
 
 По умолчанию сохраняется текущий `state` приложения (доступный через `useState`).
 
-::read-more{to="/docs/4.x/guide/going-further/experimental-features#restorestate" icon="i-lucide-star"}
+::read-more{to="/docs/guide/going-further/experimental-features#restorestate" icon="i-lucide-star"}
 Восстановление этого state при перезагрузке включается опцией `experimental.restoreState` в `nuxt.config`.
 ::
 

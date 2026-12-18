@@ -9,7 +9,7 @@ links:
 ---
 
 ::important
-`setPageLayout` меняет макет страницы во время выполнения. Требует контекст Nuxt, поэтому вызывать можно только в [контексте Nuxt](/docs/4.x/guide/going-further/nuxt-app#the-nuxt-context).
+`setPageLayout` меняет макет страницы во время выполнения. Требует контекст Nuxt, поэтому вызывать можно только в [контексте Nuxt](/docs/guide/going-further/nuxt-app#the-nuxt-context).
 ::
 
 ```ts [app/middleware/custom-layout.ts]

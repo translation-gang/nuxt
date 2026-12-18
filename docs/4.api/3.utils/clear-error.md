@@ -22,6 +22,6 @@ clearError()
 clearError({ redirect: '/homepage' })
 ```
 
-Ошибки хранятся в состоянии через [`useError()`](/docs/4.x/api/composables/use-error). `clearError` сбрасывает это состояние и вызывает хук `app:error:cleared` с переданными опциями.
+Ошибки хранятся в состоянии через [`useError()`](/docs/api/composables/use-error). `clearError` сбрасывает это состояние и вызывает хук `app:error:cleared` с переданными опциями.
 
 :read-more{to="/docs/getting-started/error-handling"}

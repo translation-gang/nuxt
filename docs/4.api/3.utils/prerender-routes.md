@@ -12,7 +12,7 @@ links:
 При пререндеринге можно подсказать, что дополнительные пути тоже нужно пререндерить, даже если их URL не встречаются в HTML сгенерированной страницы. Nuxt собирает эти подсказки и передаёт их пререндереру сборщика сервера (по умолчанию Nitro).
 
 ::important
-`prerenderRoutes` можно вызывать только в [контексте Nuxt](/docs/4.x/guide/going-further/nuxt-app#the-nuxt-context).
+`prerenderRoutes` можно вызывать только в [контексте Nuxt](/docs/guide/going-further/nuxt-app#the-nuxt-context).
 ::
 
 ::note

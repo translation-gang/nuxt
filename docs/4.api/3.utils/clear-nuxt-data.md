@@ -20,4 +20,4 @@ export function clearNuxtData (keys?: string | string[] | ((key: string) => bool
 
 ## Параметры
 
-* `keys`: один ключ, массив ключей или функция `(key: string) => boolean` — ключи из [`useAsyncData`](/docs/4.x/api/composables/use-async-data) / useFetch, кэш которых нужно удалить. Если не передать — инвалидируются **все** данные.
+* `keys`: один ключ, массив ключей или функция `(key: string) => boolean` — ключи из [`useAsyncData`](/docs/api/composables/use-async-data) / useFetch, кэш которых нужно удалить. Если не передать — инвалидируются **все** данные.

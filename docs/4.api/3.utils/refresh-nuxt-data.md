@@ -8,7 +8,7 @@ links:
     size: xs
 ---
 
-`refreshNuxtData` перезапрашивает все или указанные экземпляры asyncData из [`useAsyncData`](/docs/4.x/api/composables/use-async-data), [`useLazyAsyncData`](/docs/4.x/api/composables/use-lazy-async-data), [`useFetch`](/docs/4.x/api/composables/use-fetch) и [`useLazyFetch`](/docs/4.x/api/composables/use-lazy-fetch).
+`refreshNuxtData` перезапрашивает все или указанные экземпляры asyncData из [`useAsyncData`](/docs/api/composables/use-async-data), [`useLazyAsyncData`](/docs/api/composables/use-lazy-async-data), [`useFetch`](/docs/api/composables/use-fetch) и [`useLazyFetch`](/docs/api/composables/use-lazy-fetch).
 
 ::note
 Если компонент кэшируется через `<KeepAlive>` и деактивируется, asyncData внутри него всё равно будет перезапрашиваться до размонтирования компонента.
@@ -22,7 +22,7 @@ export function refreshNuxtData (keys?: string | string[])
 
 ## Параметры
 
-* `keys`: одна строка или массив строк — ключи, по которым загружались данные. Параметр **необязателен**. Без `keys` перезапрашиваются все ключи [`useAsyncData`](/docs/4.x/api/composables/use-async-data) и [`useFetch`](/docs/4.x/api/composables/use-fetch).
+* `keys`: одна строка или массив строк — ключи, по которым загружались данные. Параметр **необязателен**. Без `keys` перезапрашиваются все ключи [`useAsyncData`](/docs/api/composables/use-async-data) и [`useFetch`](/docs/api/composables/use-fetch).
 
 ## Возвращаемые значения
 

@@ -42,7 +42,7 @@ interface ObjectPlugin<T> {
 ## Параметры
 
 **plugin**: плагин задаётся одним из двух способов:
-1. **Функция**: получает экземпляр [`NuxtApp`](/docs/4.x/guide/going-further/internals#the-nuxtapp-interface), может вернуть объект с [`provide`](/docs/4.x/directory-structure/app/plugins#providing-helpers) для добавления хелперов в NuxtApp.
+1. **Функция**: получает экземпляр [`NuxtApp`](/docs/guide/going-further/internals#the-nuxtapp-interface), может вернуть объект с [`provide`](/docs/directory-structure/app/plugins#providing-helpers) для добавления хелперов в NuxtApp.
 2. **Объект**: свойства `name`, `enforce`, `dependsOn`, `order`, `parallel`, `setup`, `hooks`, `env` для настройки поведения.
 
 | Свойство   | Тип                                    | Обязательный | Описание |

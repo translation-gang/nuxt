@@ -9,7 +9,7 @@ links:
 ---
 
 ::note
-Обновляет [`app.config`](/docs/4.x/directory-structure/app/app-config) через глубокое слияние; существующие (вложенные) свойства сохраняются.
+Обновляет [`app.config`](/docs/directory-structure/app/app-config) через глубокое слияние; существующие (вложенные) свойства сохраняются.
 ::
 
 ## Использование

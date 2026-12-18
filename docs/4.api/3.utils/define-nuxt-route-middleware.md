@@ -8,7 +8,7 @@ links:
     size: xs
 ---
 
-Маршрутные middleware хранятся в [`app/middleware/`](/docs/4.x/directory-structure/app/middleware) (если путь не [переопределён](/docs/4.x/api/nuxt-config#middleware)).
+Маршрутные middleware хранятся в [`app/middleware/`](/docs/directory-structure/app/middleware) (если путь не [переопределён](/docs/api/nuxt-config#middleware)).
 
 ## Тип
 
@@ -48,7 +48,7 @@ export default defineNuxtRouteMiddleware((to) => {
 
 ### Редирект
 
-В middleware можно использовать [`useState`](/docs/4.x/api/composables/use-state) и хелпер `navigateTo` для редиректа в зависимости от авторизации:
+В middleware можно использовать [`useState`](/docs/api/composables/use-state) и хелпер `navigateTo` для редиректа в зависимости от авторизации:
 
 ```ts [app/middleware/auth.ts]
 export default defineNuxtRouteMiddleware((to, from) => {
@@ -64,4 +64,4 @@ export default defineNuxtRouteMiddleware((to, from) => {
 })
 ```
 
-[navigateTo](/docs/4.x/api/utils/navigate-to) и [abortNavigation](/docs/4.x/api/utils/abort-navigation) доступны глобально внутри `defineNuxtRouteMiddleware`.
+[navigateTo](/docs/api/utils/navigate-to) и [abortNavigation](/docs/api/utils/abort-navigation) доступны глобально внутри `defineNuxtRouteMiddleware`.

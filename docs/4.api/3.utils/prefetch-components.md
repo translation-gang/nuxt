@@ -20,7 +20,7 @@ await prefetchComponents(['MyGlobalComponent1', 'MyGlobalComponent2'])
 ```
 
 ::note
-Текущая реализация ведёт себя так же, как [`preloadComponents`](/docs/4.x/api/utils/preload-components) (полная предзагрузка, а не только prefetch); поведение планируется уточнить.
+Текущая реализация ведёт себя так же, как [`preloadComponents`](/docs/api/utils/preload-components) (полная предзагрузка, а не только prefetch); поведение планируется уточнить.
 ::
 
 ::note

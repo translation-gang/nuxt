@@ -8,7 +8,7 @@ links:
     size: xs
 ---
 
-::read-more{to="/docs/4.x/guide/going-further/experimental-features#inlinerouterules" icon="i-lucide-star"}
+::read-more{to="/docs/guide/going-further/experimental-features#inlinerouterules" icon="i-lucide-star"}
 Функция экспериментальная; для использования включите опцию `experimental.inlineRouteRules` в `nuxt.config`.
 ::
 
@@ -37,7 +37,7 @@ export default defineNuxtConfig({
 ```
 
 ::note
-При [`nuxt build`](/docs/4.x/api/commands/build) главная страница пререндерится в `.output/public/index.html` и отдаётся статически.
+При [`nuxt build`](/docs/api/commands/build) главная страница пререндерится в `.output/public/index.html` и отдаётся статически.
 ::
 
 ## Примечания
@@ -48,8 +48,8 @@ export default defineNuxtConfig({
 
 Если путь страницы нельзя преобразовать в эквивалентный шаблон route rule (например, параметр с регулярным выражением `/:id(\d+)`, частичный сегмент `/prefix-:id` или повторяемый параметр `/:slug+`), правила для этой страницы **не** применяются, и Nuxt предупреждает при сборке. В таком случае задайте правила явно в `nitro.routeRules` в `nuxt.config`.
 
-При кастомном `path` или `alias` в [`definePageMeta`](/docs/4.x/api/utils/define-page-meta) задавайте `routeRules` напрямую в `nuxt.config`.
+При кастомном `path` или `alias` в [`definePageMeta`](/docs/api/utils/define-page-meta) задавайте `routeRules` напрямую в `nuxt.config`.
 
-::read-more{to="/docs/4.x/guide/concepts/rendering#hybrid-rendering" icon="i-lucide-medal"}
+::read-more{to="/docs/guide/concepts/rendering#hybrid-rendering" icon="i-lucide-medal"}
 Подробнее о `routeRules`.
 ::

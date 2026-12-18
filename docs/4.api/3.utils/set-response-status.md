@@ -13,11 +13,11 @@ Nuxt предоставляет композаблы и утилиты для п
 `setResponseStatus` задаёт код ответа (и при необходимости `statusText`) для рендеримой страницы.
 
 ::important
-Вызывать можно только в [контексте Nuxt](/docs/4.x/guide/going-further/nuxt-app#the-nuxt-context).
+Вызывать можно только в [контексте Nuxt](/docs/guide/going-further/nuxt-app#the-nuxt-context).
 ::
 
 ::tip
-В серверном коде, например в серверном маршруте, импортируйте [`setResponseStatus`](/docs/4.x/api/server/response#setresponsestatus) из `nuxt/server`.
+В серверном коде, например в серверном маршруте, импортируйте [`setResponseStatus`](/docs/api/server/response#setresponsestatus) из `nuxt/server`.
 ::
 
 ```ts

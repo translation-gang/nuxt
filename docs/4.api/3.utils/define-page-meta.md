@@ -8,7 +8,7 @@ links:
     size: xs
 ---
 
-`definePageMeta` — компиляторный макрос для задания метаданных **страничных** компонентов из [`app/pages/`](/docs/4.x/directory-structure/app/pages) (если путь не [переопределён](/docs/4.x/api/nuxt-config#pages)). Позволяет задать метаданные для каждого статического или динамического маршрута.
+`definePageMeta` — компиляторный макрос для задания метаданных **страничных** компонентов из [`app/pages/`](/docs/directory-structure/app/pages) (если путь не [переопределён](/docs/api/nuxt-config#pages)). Позволяет задать метаданные для каждого статического или динамического маршрута.
 
 ```vue [app/pages/some-page.vue]
 <script setup lang="ts">
@@ -56,12 +56,12 @@ interface PageMeta {
   **`name`**
 
   - **Тип**: `string`
-  Имя маршрута страницы. По умолчанию генерируется по пути в [`app/pages/`](/docs/4.x/directory-structure/app/pages).
+  Имя маршрута страницы. По умолчанию генерируется по пути в [`app/pages/`](/docs/directory-structure/app/pages).
 
   **`path`**
 
   - **Тип**: `string`
-  [Своё регулярное выражение](/docs/4.x/api/utils/define-page-meta#using-a-custom-regular-expression) для маршрута, если имени файла недостаточно.
+  [Своё регулярное выражение](/docs/api/utils/define-page-meta#using-a-custom-regular-expression) для маршрута, если имени файла недостаточно.
 
   **`props`**
 
@@ -76,7 +76,7 @@ interface PageMeta {
   **`groups`** :badge[v4.3]{color="info" size="xs" class="align-middle"}
 
   - **Тип**: `string[]`
-  Группы маршрутов по структуре папок. Заполняется автоматически для [route groups](/docs/4.x/directory-structure/app/pages#route-groups).
+  Группы маршрутов по структуре папок. Заполняется автоматически для [route groups](/docs/directory-structure/app/pages#route-groups).
 
   **`keepalive`**
 
@@ -102,7 +102,7 @@ interface PageMeta {
   **`middleware`**
 
   - **Тип**: `MiddlewareKey` | [`NavigationGuard`](https://router.vuejs.org/api/interfaces/navigationguard) | массив
-  Middleware для страницы (анонимный или по имени). Подробнее: [маршрутный middleware](/docs/4.x/directory-structure/app/middleware).
+  Middleware для страницы (анонимный или по имени). Подробнее: [маршрутный middleware](/docs/directory-structure/app/middleware).
 
   **`pageTransition`**
 
@@ -112,10 +112,10 @@ interface PageMeta {
   **`viewTransition`**
 
   - **Тип**: `boolean | 'always' | ViewTransitionPageOptions`
-  **Экспериментально, нужно [включить в nuxt.config](/docs/4.x/getting-started/transitions#view-transitions-api-experimental).**
+  **Экспериментально, нужно [включить в nuxt.config](/docs/getting-started/transitions#view-transitions-api-experimental).**
   Включить/выключить View Transitions для страницы. `true` — не применять при `prefers-reduced-motion: reduce`. `'always'` — применять всегда.
 
-    Можно передать объект `ViewTransitionPageOptions` для настройки [типов view transition](/docs/4.x/getting-started/transitions#view-transition-types):
+    Можно передать объект `ViewTransitionPageOptions` для настройки [типов view transition](/docs/getting-started/transitions#view-transition-types):
     - `enabled`: `boolean | 'always'` — включить/выключить переход
     - `types`: `string[] | (to, from) => string[]` — типы для любого перехода с этой страницей
     - `toTypes`: `string[] | (to, from) => string[]` — типы только при переходе **на** эту страницу
@@ -135,13 +135,13 @@ interface PageMeta {
 
   - **Тип**: `boolean | (to: RouteLocationNormalized, from: RouteLocationNormalized) => boolean`
 
-    Указывает Nuxt прокручивать страницу вверх перед рендером или нет. Навигация не зависит от рендера, поэтому прокрутка срабатывает даже когда страница не перерисовывается (например, при фиксированном [`key`](/docs/4.x/api/utils/define-page-meta#key)). Задайте `scrollToTop: false`, чтобы отключить прокрутку в таких случаях. Чтобы переопределить поведение прокрутки по умолчанию, настройте его в `~/router.options.ts` (см. [кастомный роутинг](/docs/4.x/guide/recipes/custom-routing#using-routeroptions)).
+    Указывает Nuxt прокручивать страницу вверх перед рендером или нет. Навигация не зависит от рендера, поэтому прокрутка срабатывает даже когда страница не перерисовывается (например, при фиксированном [`key`](/docs/api/utils/define-page-meta#key)). Задайте `scrollToTop: false`, чтобы отключить прокрутку в таких случаях. Чтобы переопределить поведение прокрутки по умолчанию, настройте его в `~/router.options.ts` (см. [кастомный роутинг](/docs/guide/recipes/custom-routing#using-routeroptions)).
 
   **`[key: string]`**
 
   - **Тип**: `any`
 
-    Помимо перечисленных свойств можно задавать **кастомные** метаданные. Для типобезопасности [расширьте тип объекта `meta`](/docs/4.x/directory-structure/app/pages/#typing-custom-metadata).
+    Помимо перечисленных свойств можно задавать **кастомные** метаданные. Для типобезопасности [расширьте тип объекта `meta`](/docs/directory-structure/app/pages/#typing-custom-metadata).
 
 ## Примеры
 
@@ -216,7 +216,7 @@ definePageMeta({
 
 ### Выбор макета
 
-Имя макета должно совпадать с именем файла в [`app/layouts/`](/docs/4.x/directory-structure/app/layouts). Чтобы отключить макет по умолчанию, задайте `layout: false`:
+Имя макета должно совпадать с именем файла в [`app/layouts/`](/docs/directory-structure/app/layouts). Чтобы отключить макет по умолчанию, задайте `layout: false`:
 
 ```vue [app/pages/some-page.vue]
 <script setup lang="ts">

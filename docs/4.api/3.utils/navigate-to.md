@@ -10,14 +10,14 @@ links:
 
 ## Использование
 
-`navigateTo` доступен и на сервере, и на клиенте. Его можно использовать в [контексте Nuxt](/docs/4.x/guide/going-further/nuxt-app#the-nuxt-context) или напрямую для программной навигации по страницам.
+`navigateTo` доступен и на сервере, и на клиенте. Его можно использовать в [контексте Nuxt](/docs/guide/going-further/nuxt-app#the-nuxt-context) или напрямую для программной навигации по страницам.
 
 ::warning
 При вызове `navigateTo` всегда используйте `await` или `return` с его результатом.
 ::
 
 ::note
-`navigateTo` нельзя использовать в серверных маршрутах. Для редиректа из серверного маршрута верните результат [`sendRedirect`](/docs/4.x/api/server/response#sendredirect) из `nuxt/server` — он задаёт статус редиректа и возвращает тело ответа.
+`navigateTo` нельзя использовать в серверных маршрутах. Для редиректа из серверного маршрута верните результат [`sendRedirect`](/docs/api/server/response#sendredirect) из `nuxt/server` — он задаёт статус редиректа и возвращает тело ответа.
 ::
 
 ### Во Vue-компоненте
@@ -42,7 +42,7 @@ await navigateTo({
 ```
 
 ::note
-Вызов `navigateTo` не останавливает выполнение остального кода в `<script setup>`. Чтобы успешная навигация завершала `setup()` досрочно, включите [`experimental.navigateToEarlyReturn`](/docs/4.x/guide/going-further/experimental-features#navigatetoearlyreturn).
+Вызов `navigateTo` не останавливает выполнение остального кода в `<script setup>`. Чтобы успешная навигация завершала `setup()` досрочно, включите [`experimental.navigateToEarlyReturn`](/docs/guide/going-further/experimental-features#navigatetoearlyreturn).
 ::
 
 ### В маршрутном middleware
@@ -235,5 +235,5 @@ await navigateTo({ name: 'product', params: { id: 1 } })
       })
       ```
 
-      Чтобы изменить значение по умолчанию для всего приложения, задайте [`experimental.defaults.navigateTo.noopener`](/docs/4.x/guide/going-further/experimental-features#defaults).
+      Чтобы изменить значение по умолчанию для всего приложения, задайте [`experimental.defaults.navigateTo.noopener`](/docs/guide/going-further/experimental-features#defaults).
       ::
