@@ -25,25 +25,25 @@ const userAgent = event?.req.headers.get('user-agent')
 В браузере `useRequestEvent` возвращает `undefined`.
 ::
 
-## Type
+## Тип
 
 ```ts
 function useRequestEvent (nuxtApp?: NuxtApp): NuxtRequestEvent | undefined
 ```
 
-`NuxtRequestEvent` is the event in the shape your configured [server builder](/docs/guide/going-further/builders) provides. With the default `@nuxt/nitro-server`, that is h3's `H3Event`.
+`NuxtRequestEvent` — это событие в той форме, которую предоставляет настроенный [server builder](/docs/guide/going-further/builders). С `@nuxt/nitro-server` по умолчанию это `H3Event` из h3.
 
-When no server builder contributes an event type, the event resolves to `RequestEvent`, the web-standard part every server runtime provides:
+Когда ни один server builder не предоставляет тип события, событие сводится к `RequestEvent` — веб-стандартной части, которую предоставляет любой серверный рантайм:
 
-| Property  | Type                                                          | Description                                                                 |
+| Свойство  | Тип                                                           | Описание                                                                    |
 | --------- | ------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| `req`     | `Request`                                                     | The incoming request, including its `headers`, `method` and body.           |
-| `url`     | `URL`                                                         | The parsed request URL.                                                     |
-| `res`     | `{ status?, statusText?, headers }`                           | The response status and headers to be sent.                                 |
-| `context` | `RequestEventContext`                                         | Per-request state, including Nuxt's own state under `context.nuxt`.         |
+| `req`     | `Request`                                                     | Входящий запрос, включая его `headers`, `method` и тело.                     |
+| `url`     | `URL`                                                         | Разобранный URL запроса.                                                     |
+| `res`     | `{ status?, statusText?, headers }`                           | Статус и заголовки ответа, которые будут отправлены.                         |
+| `context` | `RequestEventContext`                                         | Состояние на время запроса, включая собственное состояние Nuxt в `context.nuxt`. |
 
-Code that should work whichever server builder is configured (a module's server handler, for example) should only read these properties.
+Код, который должен работать при любом настроенном server builder (например, серверный обработчик модуля), должен читать только эти свойства.
 
 ::read-more{to="/docs/guide/going-further/server-imports"}
-Read more about writing portable server code with `nuxt/server`.
+Подробнее о написании переносимого серверного кода с `nuxt/server`.
 ::

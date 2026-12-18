@@ -1,6 +1,6 @@
 ---
 title: 'defineUseAsyncDataAddon'
-description: Define a reusable addon that extends composables created with createUseAsyncData.
+description: Определяет переиспользуемый аддон, расширяющий композаблы, созданные через createUseAsyncData.
 minimalVersion: "4.6"
 links:
   - label: Source
@@ -9,15 +9,15 @@ links:
     size: xs
 ---
 
-`defineUseAsyncDataAddon` defines a reusable extension for `useAsyncData` composables created with [`createUseAsyncData`](/docs/api/composables/create-use-async-data).
+`defineUseAsyncDataAddon` определяет переиспользуемое расширение для композаблов `useAsyncData`, созданных через [`createUseAsyncData`](/docs/api/composables/create-use-async-data).
 
-An addon can declare custom call-site options, wrap the handler with middleware, attach custom reactive logic or extend the returned object.
+Аддон может объявлять кастомные опции на месте вызова, оборачивать обработчик в middleware, подключать свою реактивную логику или расширять возвращаемый объект.
 
-:read-more{to="/docs/api/utils/define-use-fetch-addon" title="defineUseFetchAddon: Addons for useAsyncData work the same way as useFetch addons"}
+:read-more{to="/docs/api/utils/define-use-fetch-addon" title="defineUseFetchAddon: аддоны для useAsyncData работают так же, как аддоны useFetch"}
 
-## Usage
+## Использование
 
-For example, an addon adding a `pollEvery` option that refreshes the data on an interval:
+Например, аддон, добавляющий опцию `pollEvery`, которая обновляет данные через интервал:
 
 ```ts [app/composables/usePolledAsyncData.ts]
 const polling = defineUseAsyncDataAddon({
@@ -45,10 +45,10 @@ const { data } = await usePolledAsyncData(
 ```
 
 ::note
-Addons run in the order of the `addons` array, with middleware from the first addon as the outermost wrapper. Listing the same addon object more than once runs it only once.
+Аддоны выполняются в порядке массива `addons`, причём middleware первого аддона становится внешней обёрткой. Повторное указание одного и того же объекта аддона выполняет его только один раз.
 ::
 
-## Type
+## Тип
 
 ```ts [Signature]
 function defineUseAsyncDataAddon<Opts extends Record<string, any> = {}, Ext = {}> (addon: {
